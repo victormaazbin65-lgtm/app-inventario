@@ -45,7 +45,7 @@ test('las transacciones financieras siguen requiriendo servidor y no se convirti
 });
 
 test('la PWA usa una caché nueva sin cambiar la versión funcional', () => {
-  assert.match(sw, /sublicosturas-v1\.5\.0-finanzas/);
-  assert.deepEqual(JSON.parse(leer('version.json')), { version: '1.5.0' });
-  assert.equal(JSON.parse(leer('package.json')).version, '1.5.0');
+  assert.match(sw, /sublicosturas-v1\.6\.0-finanzas/);
+  assert.deepEqual(JSON.parse(leer('version.json')), { version: '1.6.0' });
+  assert.equal(JSON.parse(leer('package.json')).version, '1.6.0');
 });

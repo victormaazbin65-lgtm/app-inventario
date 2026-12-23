@@ -80,6 +80,7 @@
         const fin = Number(hasta);
         const dias = new Map();
         const centavos = global.SubliNegocioCore?.aCentavos || (v => Math.sign(numero(v)) * Math.round((Math.abs(numero(v)) + Number.EPSILON) * 100));
+        const gastos = {operacion:0, trabajo:0, envio:0};
         const total = {
             ventas: 0,
             cobrado: 0,
@@ -89,18 +90,24 @@
             utilidad: 0,
             operaciones: 0
         };
-        if(!Number.isFinite(inicio) || !Number.isFinite(fin) || fin < inicio) return { ...total, cobradoVentasPeriodo:0, tipoCobrado:'acumulado_ventas_del_periodo', dias: [] };
+        if(!Number.isFinite(inicio) || !Number.isFinite(fin) || fin < inicio) return { ...total, gastos, cobradoVentasPeriodo:0, tipoCobrado:'acumulado_ventas_del_periodo', dias: [] };
 
         for(const venta of Array.isArray(ventas) ? ventas : []) {
             if(!venta || venta.anulada) continue;
             const ts = Number(venta.timestamp);
             if(!Number.isFinite(ts) || ts < inicio || ts > fin) continue;
 
+            const operacion = centavos(venta.costoTinta);
+            const trabajo = centavos(venta.costoManoObra);
+            const envio = centavos(venta.costoEnvio);
+            gastos.operacion += operacion;
+            gastos.trabajo += trabajo;
+            gastos.envio += envio;
             const fila = {
                 ventas: centavos(venta.ingresoTotal),
                 cobrado: centavos(global.SubliNegocioCore?.cobroHistorico?.(venta).cobrado ?? venta.montoCobradoTotal ?? venta.ingresoTotal),
                 costoProductos: centavos(venta.costosProductos),
-                produccion: centavos(venta.costoTinta) + centavos(venta.costoManoObra) + centavos(venta.costoEnvio),
+                produccion: operacion + trabajo + envio,
                 sat: centavos(venta.impuestoSAT),
                 utilidad: centavos(venta.ganancia ?? venta.gananciaNeta),
                 operaciones: 1
@@ -117,6 +124,7 @@
         ['ventas', 'cobrado', 'costoProductos', 'produccion', 'sat', 'utilidad'].forEach(clave => {
             total[clave] = desdeCentavos(total[clave]);
         });
+        total.gastos = {operacion:gastos.operacion/100, trabajo:gastos.trabajo/100, envio:gastos.envio/100};
         const diasOrdenados = Array.from(dias.values()).sort((a, b) => a.dia.localeCompare(b.dia));
         diasOrdenados.forEach(fila => ['ventas', 'cobrado', 'costoProductos', 'produccion', 'sat', 'utilidad'].forEach(clave => fila[clave] = desdeCentavos(fila[clave])));
         return { ...total, cobradoVentasPeriodo:total.cobrado, tipoCobrado:'acumulado_ventas_del_periodo', dias: diasOrdenados };

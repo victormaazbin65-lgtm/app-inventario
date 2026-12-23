@@ -201,7 +201,7 @@ test('la interfaz integra clientes en configuración y caja en el panel financie
   assert.match(html, /class="quick-finance-actions"[\s\S]*?abrirTareaSubli\('caja', 'panel-caja-1'\)/);
   assert.match(html, /accederAjustesProtegidos\('clientes', 'creditos'\)/);
   assert.doesNotMatch(html, /id="tab-(?:clientes|caja)"/);
-  const posiciones = ['negocio-core.js', 'gestion-negocio.js', 'finanzas-negocio.js', 'respaldo-negocio.js'].map(archivo => html.indexOf(`src="./assets/1.5.0/${archivo}"`));
+  const posiciones = ['negocio-core.js', 'gestion-negocio.js', 'finanzas-negocio.js', 'respaldo-negocio.js'].map(archivo => html.indexOf(`src="./assets/1.6.0/${archivo}"`));
   assert.ok(posiciones.every(posicion => posicion > 0));
   assert.deepEqual([...posiciones].sort((a, b) => a - b), posiciones);
   assert.match(html, /cargarCotizacionEnFormularioVenta/);
@@ -268,9 +268,9 @@ test('reglas, PWA y versión 1.2.5 quedan coordinadas', () => {
   assert.doesNotMatch(reglas, /!proteccionActivada\(\)/);
   assert.doesNotMatch(reglas, /activacionPropiaValida/);
   assert.deepEqual(JSON.parse(leer('firebase.json')), { firestore: { rules: 'firestore.rules' } });
-  assert.deepEqual(JSON.parse(leer('version.json')), { version: '1.5.0' });
-  assert.equal(JSON.parse(leer('package.json')).version, '1.5.0');
-  assert.match(leer('sw.js'), /sublicosturas-v1\.5\.0/);
+  assert.deepEqual(JSON.parse(leer('version.json')), { version: '1.6.0' });
+  assert.equal(JSON.parse(leer('package.json')).version, '1.6.0');
+  assert.match(leer('sw.js'), /sublicosturas-v1\.6\.0/);
   ['negocio-core.js', 'gestion-negocio.js', 'finanzas-negocio.js', 'respaldo-negocio.js'].forEach(archivo => assert.match(leer('sw.js'), new RegExp(archivo.replace('.', '\\.'))));
 });
 

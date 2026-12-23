@@ -1,0 +1,30 @@
+{
+  "version": "1.6.0",
+  "files": {
+    "asistente-ajustes-v127.js": "7c38842eff5aab033269aa3bdfdd1f3ff0ca7303d68ac1a8c2422f7f3efebe40",
+    "asistente-ajustes-v128.js": "d0e1e09eb034a88b9df9fd7998a54ebd6243cc1379a2c806adfe9a803eebe1d5",
+    "asistente-ajustes-v130.js": "7c77555a6754ece6a99b552e1d10a02434f0b452fbd7e66bebf1a326147d7631",
+    "asistente-core.js": "740606cf96471ed756b0621b75c5221b54b2ce2986469a9510db5722ea1e501b",
+    "buscador.js": "f5b104a1b5d0412310f9db1bcb548c4bd9fb7d92cbffd11d962f3b3fa6cf227a",
+    "finanzas-negocio.js": "af0b2c23158bcbdffac6a48d99493833c8ad9f3577fdb30b068b89c831fb01db",
+    "gestion-negocio.js": "b886452714ef842137abdc5484c79054469be816bf69841e6d028e2ca144fdcb",
+    "historial-ventas.js": "fac17b252ec0739e9cf2c4c1848f9c535caae0db64f11c82282123907e34ae50",
+    "integridad-firebase.js": "e2775be1c5cb132e025df5c1ab4aa762a01785d157e4eb596a94c037a2c1259b",
+    "mejoras-core.js": "e3f31a7d2e30ff7e281b52a5efef681b7358373faa1bd0843f91cf160ff09db5",
+    "mejoras-v126.js": "fbccc43f3c5cd111ee3d86e06bb01f7cce2cca19da3b4de905c7f10ef38604bf",
+    "mejoras-v127.js": "6da936b88bcdea982763d28e888a7014bb9cff84403a2a1f17d1df6d2df65078",
+    "mejoras-v128.js": "d6f1362f61ac2933c0bbcfe546f3b5557fdf459f48dfe412ab6a3f0fa7f2b0aa",
+    "negocio-core.js": "4fc97be07ce9e1b74624686783f31082c23abf21f082e50a5c4e0aeee24b22b8",
+    "operaciones-pendientes.js": "54c3e70228b2e2a9669e53957b72da5268b556ebc781ffa0918520e9f589b9e1",
+    "pantallas-v131.js": "54b32bd0ce8259aa192c53900fc76e187c7270072bfe2542328653696319fcd2",
+    "profesional-compat-v130.js": "68882b965c13242d571c21f24b2f55aee8548136759d9a358fdbab13c7ab1ebf",
+    "profesional-core-ajustes-v130.js": "9fefd9ecf5cae0451968dd981182b185f05a8f0d06f6d47286ca43e1481d9449",
+    "profesional-core-v130.js": "0a8f8d25f218465086403a654a5522f3dd16d57e7a44234b494339803486d8f8",
+    "profesional-operaciones-v130.js": "7cee5f00caec0ef508c323c66962b56d9ce8d7d7589caea41a73bf3a271e37a3",
+    "profesional-ui-v130.js": "8ad06a9e7206dc8199698df3b066dc855feee7151956951a9dabdfad104e337c",
+    "respaldo-negocio.js": "61cec4d1a3250b5a65a2faa53eaf2a933b7b9126ce772018d0e1e3b5c231fcc6",
+    "taller.js": "7588aa962895fa7977d1e5bdbeb1223fb71fdac99207fc211f6c2cfa567a535c",
+    "vendor-cache-v130.js": "53a645bc9099369d7ccb363a4b6056f2c9809e112cba914ba648424da106ac3f",
+    "visual-preferences.js": "49a53b33f5db7cc40f21e4f0040a321a938f9e9a260cf46c3a01a7f57766366b"
+  }
+}

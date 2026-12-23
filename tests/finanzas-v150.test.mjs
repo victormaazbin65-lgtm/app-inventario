@@ -54,6 +54,17 @@ test('la suma por día coincide con el total aun con abonos, anticipos y anulaci
   assert.equal(core.aCentavos(r[k]),r.dias.reduce((s,d)=>s+core.aCentavos(d[k]),0));
  }
 });
+test('el desglose de gastos suma centavos solo de las ventas incluidas',()=>{
+ const {inicio,fin}=core.rangoDiaNegocio('2026-11-08');
+ const v={timestamp:inicio, costoTinta:0.105, costoManoObra:0.21, costoEnvio:4.01};
+ const r=mejoras.resumenVentasRango([v,v,{...v,anulada:true},{...v,timestamp:fin+1}],inicio,fin);
+ assert.deepEqual({...r.gastos},{operacion:0.22,trabajo:0.42,envio:8.02});
+ assert.equal(r.produccion,8.66);
+ assert.equal(r.dias[0].produccion,r.produccion);
+ const vacio=mejoras.resumenVentasRango([v],fin,inicio);
+ assert.equal(vacio.produccion,0);
+ assert.deepEqual({...vacio.gastos},{operacion:0,trabajo:0,envio:0});
+});
 test('el restaurador utiliza el paquete anterior verificado y su entrada se mantiene separada de la actual',()=>{
  const info=JSON.parse(leer('build-info.json'));
  const entrada=leer('restaurar-'+info.anterior+'.html');
