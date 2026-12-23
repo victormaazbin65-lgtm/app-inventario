@@ -57,14 +57,33 @@
             costoEnvio: core.redondearMoneda(venta?.costoEnvio),
             costoManoObra: core.redondearMoneda(venta?.costoManoObra),
             impuestoSAT: core.redondearMoneda(venta?.impuestoSAT),
-            gananciaNeta: core.redondearMoneda(venta?.ganancia),
+            gananciaNeta: core.redondearMoneda(venta?.ganancia ?? venta?.gananciaNeta),
             pideFactura: Boolean(venta?.factura),
             tasaSAT: Number(venta?.tasaSAT || 0)
         };
     }
 
+    // Las ventas antiguas pueden conservar el saldo pero carecer del acumulado.
+    // Antes de mover dinero, todas las cantidades documentadas deben coincidir.
+    function cobroVerificado(venta) {
+        const presente = v => v != null && String(v).trim() !== '';
+        const centavos = v => core.aCentavos(core.normalizarMontoMoneda(v, {permitirCero:true}));
+        const total = centavos(venta.ingresoTotal);
+        const previo = core.cobroHistorico(venta);
+        const cobrado = core.aCentavos(previo.cobrado);
+        const anticipo = centavos(venta.anticipoAplicado ?? 0);
+        if(!presente(venta.ingresoTotal)
+            || (presente(venta.montoCobradoTotal) && centavos(venta.montoCobradoTotal) !== cobrado)
+            || (presente(venta.saldoPendiente) && total - centavos(venta.saldoPendiente) !== cobrado)
+            || (presente(venta.montoPagadoDinero) && centavos(venta.montoPagadoDinero) !== core.aCentavos(previo.dinero))
+            || core.aCentavos(previo.dinero) + anticipo !== cobrado) {
+            throw new Error('El total, los pagos y el saldo de esta venta no coinciden. Revisa el historial antes de continuar.');
+        }
+        return previo;
+    }
+
     function asignacionVentaActual(venta) {
-        const montoCobrado = core.redondearMoneda(venta?.montoCobradoTotal ?? venta?.ingresoTotal);
+        const montoCobrado = cobroVerificado(venta).cobrado;
         if (venta?.asignacionFondosCobrado) return core.validarAsignacionFondos(venta.asignacionFondosCobrado, montoCobrado);
         if (Number(venta?.versionCalculo) >= 4) throw new Error('La venta no conserva su huella de fondos; la operación se detuvo para revisión.');
         return core.calcularAsignacionFondos(desgloseVenta(venta), montoCobrado);
@@ -386,7 +405,7 @@
     async function registrarAbonoCredito(idCodificado) {
         if (!exigirDueno('Solo el Dueño puede registrar abonos de crédito.') || !navigator.onLine || isProcessingTransaction) return;
         const id = decodeURIComponent(idCodificado);
-        const fuenteCreditos = creditosPendientesConfirmados || ventasCreditoPendiente.length ? ventasCreditoPendiente : ventas;
+        const fuenteCreditos = core.ventasParaCobros(ventas, ventasCreditoPendiente, creditosPendientesConfirmados);
         const local = fuenteCreditos.find(v => String(v.id) === String(id) && !v.anulada);
         if (!local || Number(local.saldoPendiente) <= 0) return;
         const texto = prompt(`Saldo pendiente: ${dineroNegocio(local.saldoPendiente)}. Monto del abono:`, Number(local.saldoPendiente).toFixed(2));
@@ -420,11 +439,15 @@
                 }
                 if (venta.anulada || Number(venta.saldoPendiente) <= 0) throw new Error('La cuenta ya no tiene saldo pendiente.');
                 if (core.aCentavos(monto) > core.aCentavos(venta.saldoPendiente)) throw new Error('El saldo cambió desde otro dispositivo.');
-                const cobradoAnterior = core.redondearMoneda(Number(venta.montoCobradoTotal || 0));
+                const previo = cobroVerificado(venta);
+                const cobradoAnterior = previo.cobrado;
                 const cobradoNuevo = core.redondearMoneda(cobradoAnterior + monto);
                 const asignacionAnterior = asignacionVentaActual(venta);
                 const asignacionNueva = core.calcularAsignacionFondos(desgloseVenta(venta), cobradoNuevo);
                 const delta = core.restarAsignaciones(asignacionNueva, asignacionAnterior);
+                if(core.aCentavos(core.totalAsignacion(delta)) !== core.aCentavos(monto)) {
+                    throw new Error('El cambio en los fondos no coincide con el abono. Revisa el desglose de la venta.');
+                }
                 const data = configSnap.data();
                 const fondosNuevos = core.sumarAsignacion(data.fondos, delta, 1);
                 const saldos = cambiarSaldo(saldoServidor(data), ubicacion, monto, 1);
@@ -437,7 +460,7 @@
                     clienteActualizado = { ...clienteServidor, saldoCredito: core.desdeCentavos(Math.max(0, core.aCentavos(saldoBase) - core.aCentavos(monto))), ultimaOperacionCreditoEn: timestamp };
                 }
                 const pago = { id: pagoId, timestamp, fecha: fechaHoraNegocio(timestamp), monto: core.redondearMoneda(monto), metodo: metodoNormal, ubicacion, tipo: 'abono' };
-                const actualizada = { ...venta, montoPagadoDinero: core.redondearMoneda(Number(venta.montoPagadoDinero || 0) + monto), montoCobradoTotal: cobradoNuevo, saldoPendiente, estadoCobro: saldoPendiente === 0 ? 'pagado' : 'credito', asignacionFondosCobrado: asignacionNueva, pagos: [...(venta.pagos || []), pago], revision: Math.trunc(Number(venta.revision || 0)) + 1, actualizadoCobroEn: timestamp };
+                const actualizada = { ...venta, montoPagadoDinero: core.redondearMoneda(previo.dinero + monto), montoCobradoTotal: cobradoNuevo, saldoPendiente, estadoCobro: saldoPendiente === 0 ? 'pagado' : 'credito', asignacionFondosCobrado: asignacionNueva, pagos: [...(venta.pagos || []), pago], revision: Math.trunc(Number(venta.revision || 0)) + 1, actualizadoCobroEn: timestamp };
                 t.set(configRef, { ...data, fondos: fondosNuevos, saldosDinero: saldos, ultimaActualizacion: timestamp });
                 t.set(ventaRef, actualizada);
                 if (clienteRef && clienteActualizado) t.set(clienteRef, clienteActualizado);
@@ -553,7 +576,7 @@
         const calculoLinea = core.calcularDevolucionLinea(item, cantidad, true);
         const ingresoDevuelto = calculoLinea.ingresoDevuelto;
         const saldoAntes = core.redondearMoneda(venta.saldoPendiente || 0);
-        const cobradoAntes = core.redondearMoneda(venta.montoCobradoTotal ?? venta.ingresoTotal);
+        const cobradoAntes = cobroVerificado(venta).cobrado;
         const ingresoNuevo = core.desdeCentavos(Math.max(0, core.aCentavos(venta.ingresoTotal) - calculoLinea.ingresoDevueltoCentavos));
         const cobradoNuevo = Math.min(cobradoAntes, ingresoNuevo);
         const excesoCobrado = core.redondearMoneda(cobradoAntes - cobradoNuevo);
@@ -652,10 +675,10 @@
                     costoEnvio: core.redondearMoneda(Number(venta.costoEnvio || 0) - envioReversado),
                     costoManoObra: core.redondearMoneda(Number(venta.costoManoObra || 0) - manoReversada),
                     impuestoSAT: impuestoSATNuevo,
-                    gananciaNeta: core.redondearMoneda(Number(venta.ganancia || 0) - gananciaReversada),
+                    gananciaNeta: core.redondearMoneda(Number(venta.ganancia ?? venta.gananciaNeta ?? 0) - gananciaReversada),
                     pideFactura: Boolean(venta.factura)
                 };
-                const cobradoAntes = core.redondearMoneda(venta.montoCobradoTotal ?? venta.ingresoTotal);
+                const cobradoAntes = cobroVerificado(venta).cobrado;
                 const cobradoNuevo = Math.min(cobradoAntes, nuevoDesglose.ingresoTotal);
                 const reembolsoTotal = core.redondearMoneda(cobradoAntes - cobradoNuevo);
                 const anticipoAplicado = core.redondearMoneda(venta.anticipoAplicado || 0);
@@ -705,7 +728,7 @@
                 }
                 const devolucion = { id: devolucionId, ventaId: String(venta.id), lineId: item.lineId || null, clienteId: venta.clienteId || null, clienteNombre: venta.clienteNombre || 'C/F', productoId: item.idProd || null, productoNombre: item.nombre, cantidad: core.desdeMilesimas(calculoLinea.cantidadDevueltaMilesimas), unidadId: item.unidadId || 'pieza', ingresoDevuelto, creditoReducido, reembolsoDinero, anticipoRestaurado, perdidaEconomicaGenerada:core.desdeCentavos(aumentoPerdida), metodo, ubicacion, reingresadoInventario: reingresar, costoReversado, impuestoReversado, produccionNoRecuperada, envioNoRecuperado, manoObraNoRecuperada, motivo, timestamp, fecha: fechaHoraNegocio(timestamp) };
                 const resumenItems = detalleNuevo.map(detalle => `${detalle.qty}x ${detalle.nombre}${detalle.rol === 'material' ? ' (M)' : detalle.rol === 'combo' ? ' (Combo)' : ''}`).join(' + ') || 'DEVOLUCIÓN TOTAL';
-                const actualizada = { ...venta, resumenItemsOriginal:venta.resumenItemsOriginal || venta.resumenItems || '', resumenItems, ingresoTotal: nuevoDesglose.ingresoTotal, costosProductos: nuevoDesglose.costosProductos, costoTinta: nuevoDesglose.costoTinta, costoEnvio: nuevoDesglose.costoEnvio, costoManoObra: nuevoDesglose.costoManoObra, impuestoSAT: nuevoDesglose.impuestoSAT, ganancia: nuevoDesglose.gananciaNeta, detalleItems: detalleNuevo, montoPagadoDinero: core.redondearMoneda(Math.max(0, Number(venta.montoPagadoDinero || 0) - reembolsoDinero)), montoCobradoTotal: cobradoNuevo, saldoPendiente, anticipoAplicado: core.redondearMoneda(anticipoAplicado - anticipoRestaurado), asignacionFondosCobrado: asignacionNueva, estadoCobro: saldoPendiente > 0 ? 'credito' : 'pagado', devoluciones: [...(venta.devoluciones || []), devolucion], revision: Math.trunc(Number(venta.revision || 0)) + 1, editadoEn: timestamp };
+                const actualizada = { ...venta, resumenItemsOriginal:venta.resumenItemsOriginal || venta.resumenItems || '', resumenItems, ingresoTotal: nuevoDesglose.ingresoTotal, costosProductos: nuevoDesglose.costosProductos, costoTinta: nuevoDesglose.costoTinta, costoEnvio: nuevoDesglose.costoEnvio, costoManoObra: nuevoDesglose.costoManoObra, impuestoSAT: nuevoDesglose.impuestoSAT, ganancia: nuevoDesglose.gananciaNeta, detalleItems: detalleNuevo, montoPagadoDinero: core.redondearMoneda(Math.max(0, core.cobroHistorico(venta).dinero - reembolsoDinero)), montoCobradoTotal: cobradoNuevo, saldoPendiente, anticipoAplicado: core.redondearMoneda(anticipoAplicado - anticipoRestaurado), asignacionFondosCobrado: asignacionNueva, estadoCobro: saldoPendiente > 0 ? 'credito' : 'pagado', devoluciones: [...(venta.devoluciones || []), devolucion], revision: Math.trunc(Number(venta.revision || 0)) + 1, editadoEn: timestamp };
                 let productoNuevo = null;
                 if (!item.isService && productoSnap?.exists()) {
                     const producto = productoSnap.data();
@@ -764,9 +787,12 @@
 
     function renderCreditos() {
         const cont = document.getElementById('lista-creditos'); if (!cont) return;
-        const fuente = creditosPendientesConfirmados || ventasCreditoPendiente.length ? ventasCreditoPendiente : ventas;
+        const fuente = core.ventasParaCobros(ventas, ventasCreditoPendiente, creditosPendientesConfirmados);
         const cuentas = fuente.filter(v => !v.anulada && Number(v.saldoPendiente) > 0).sort((a, b) => Number(a.timestamp) - Number(b.timestamp));
-        if (!cuentas.length) return void (cont.innerHTML = '<p class="item-details">No hay créditos pendientes.</p>');
+        if (!cuentas.length) {
+            cont.textContent = creditosPendientesConfirmados ? 'No hay créditos pendientes.' : 'Sin créditos en la vista local. Falta confirmar con el servidor.';
+            return;
+        }
         cont.innerHTML = cuentas.map(v => `<div class="item-row"><div class="item-info"><p class="item-title">${escaparHTML(v.clienteNombre || 'CLIENTE')}</p><p class="item-details">Venta ${escaparHTML(v.fecha || '')}<br>Total: ${dineroNegocio(v.ingresoTotal)} · Pagado: ${dineroNegocio(v.montoCobradoTotal || 0)}</p></div><div style="text-align:right;"><strong style="color:var(--primary-orange);">${dineroNegocio(v.saldoPendiente)}</strong><br><button class="btn-sm btn-edit" onclick="registrarAbonoCredito('${codificarParametroHTML(v.id)}')">Abonar</button></div></div>`).join('');
     }
 
@@ -821,7 +847,7 @@
     function actualizarResumenFinanzasNegocio() {
         const moneda = monedaNegocio();
         const efectivo = Number(saldosDinero?.efectivo || 0); const banco = Number(saldosDinero?.banco || 0);
-        const fuenteCredito = creditosPendientesConfirmados || ventasCreditoPendiente.length ? ventasCreditoPendiente : ventas;
+        const fuenteCredito = core.ventasParaCobros(ventas, ventasCreditoPendiente, creditosPendientesConfirmados);
         const credito = core.calcularCreditoPendiente(clientes, fuenteCredito, creditosPendientesConfirmados);
         const anticipo = totalAnticiposPendientes();
         const ids = {
@@ -829,6 +855,8 @@
             'dash-anticipos-pendientes': anticipo, 'caja-saldo-efectivo': efectivo, 'caja-saldo-banco': banco
         };
         Object.entries(ids).forEach(([id, valor]) => { const el = document.getElementById(id); if (el) el.textContent = `${moneda} ${core.redondearMoneda(valor).toFixed(2)}`; });
+        const cobertura = document.getElementById('cobertura-credito');
+        if(cobertura) cobertura.textContent = creditosPendientesConfirmados ? '' : 'Saldo local por confirmar';
         const total = document.getElementById('dash-total-caja'); if (total) total.textContent = `${moneda} ${core.redondearMoneda(efectivo + banco).toFixed(2)}`;
     }
 

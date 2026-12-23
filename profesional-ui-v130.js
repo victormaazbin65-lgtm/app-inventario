@@ -89,6 +89,8 @@
         bar.id = 'v130-commandbar';
         bar.className = 'v130-commandbar';
         bar.innerHTML = `<button type="button" class="v130-command-trigger" onclick="abrirBuscadorAccionesV130()" aria-haspopup="dialog"><span>⌕</span><span><strong>¿Qué quieres hacer?</strong> <span style="font-size:11px">Busca una acción del sistema</span></span><span class="v130-shortcut">Ctrl K</span></button><span id="v130-sync" role="status" aria-live="polite">Comprobando servidor…</span>`;
+        const ayuda = document.getElementById('v128-ayuda-global');
+        if(ayuda) bar.appendChild(ayuda);
         tabs.parentNode.insertBefore(bar, tabs);
     }
 
@@ -122,7 +124,7 @@
         const salida = document.getElementById('v130-command-results');
         const input = document.getElementById('v130-command-input');
         if(!salida || !input) return;
-        const resultados = core.buscarAcciones(input.value, opcionesAcciones());
+        const resultados = core.buscarAcciones(input.value, opcionesAcciones()).filter(accionPermitida);
         salida.innerHTML = resultados.length ? resultados.map((a,i) => `<button type="button" class="v130-command-item" data-accion="${escapar(a.id)}"><span><strong>${escapar(a.titulo)}</strong><small>${escapar(a.descripcion)}</small></span><span class="v130-command-key">${i===0?'↵':''}</span></button>`).join('') : `<div style="padding:18px;text-align:center;color:var(--text-light)">No encontré esa acción. Prueba con otra forma de escribirla.</div>`;
         salida.querySelectorAll('[data-accion]').forEach(b => b.addEventListener('click', () => ejecutarAccion(b.dataset.accion)));
     }
@@ -142,23 +144,27 @@
         document.getElementById('v130-command-modal')?.classList.remove('open');
     }
 
+    function seccionAccion(accion) {
+        return ({opciones:'ajustes',disenos:'buscador'})[accion.pestana] || accion.pestana;
+    }
+
+    function accionPermitida(accion) {
+        return accion.roles.includes(usuarioActual()?.rol) && global.puedeAbrirSeccionSubli?.(seccionAccion(accion))
+            && (!accion.requiereFinanzas || puedeFinanzas());
+    }
+
     function ejecutarAccion(id) {
         const accion = core.ACCIONES.find(a => a.id === id);
-        if(!accion) return;
+        if(!accion || !accionPermitida(accion)) return;
         cerrarBuscadorAcciones();
-        if(typeof global.cambiarPestaña === 'function') global.cambiarPestaña(accion.pestana);
-        if(accion.accionSecundaria === 'clientes' && typeof global.abrirSeccionConfiguracion === 'function') {
-            setTimeout(() => global.abrirSeccionConfiguracion('clientes','directorio'), 80);
+        const seccion = seccionAccion(accion);
+        if(seccion === 'ajustes') {
+            const destino = accion.accionSecundaria || accion.focusId?.replace(/^(ajuste-|v128-)/,'');
+            const detalle = id === 'clientes' ? 'directorio' : id === 'personalizar' ? 'resumen' : '';
+            return global.accederAjustesProtegidos(destino, detalle);
         }
-        setTimeout(() => {
-            let destino = accion.focusId ? document.getElementById(accion.focusId) : null;
-            if(!destino && accion.focusText) {
-                destino = Array.from(document.querySelectorAll('details')).find(d => (d.textContent || '').toLowerCase().includes(accion.focusText));
-            }
-            if(destino) global.subliAbrirPanel?.(destino);
-            if(destino?.tagName === 'DETAILS') destino.open = true;
-            destino?.scrollIntoView({ behavior:'smooth', block:'center' });
-        }, 130);
+        if(id === 'entregas') return global.abrirEntregasHoy();
+        return global.abrirTareaSubli(seccion, accion.focusId);
     }
 
     function actualizarSync() {
@@ -192,7 +198,7 @@
         details.className = 'fold-card v130-panel';
         details.open = false;
         details.innerHTML = `<summary>🧭 Estado del negocio y prioridades</summary><div class="fold-card-content" id="v130-salud-contenido"></div>`;
-        sec.prepend(details);
+        sec.appendChild(details);
     }
 
     function renderSalud() {
@@ -209,7 +215,7 @@
         const fin = puedeFinanzas();
         const muestra = c.resumenDia || c.historialCompleto ? '' : ' (ventas cargadas)';
         const accionDia = fin ? `<div style="margin-top:9px;font-size:11px;color:var(--text-light)">${c.resumenDia ? `Hoy: ${c.resumenDia.operaciones} ventas confirmadas a las ${escapar(new Date(c.resumenDia.confirmadoEn).toLocaleTimeString('es-GT', {hour:'2-digit',minute:'2-digit'}))}.` : 'Consulta el total de hoy con el servidor sin descargar meses completos.'} <button type="button" class="v130-mini-btn" onclick="cargarResumenDiaConfirmado()">${c.resumenDia ? 'Actualizar hoy' : 'Consultar hoy'}</button></div>` : '';
-        const kpisDueno = `<div class="v130-kpi"><small>Ventas de hoy${muestra}</small><strong>${dinero(salud.ventasHoy)}</strong></div><div class="v130-kpi"><small>Utilidad de hoy${muestra}</small><strong>${dinero(salud.utilidadHoy)}</strong></div><div class="v130-kpi"><small>Por cobrar${c.datosConfirmados ? '' : ' (datos cargados)'}</small><strong>${dinero(salud.porCobrar)}</strong></div>`;
+        const kpisDueno = `<div class="v130-kpi"><small>Ventas de hoy${muestra}</small><strong>${dinero(salud.ventasHoy)}</strong></div><div class="v130-kpi"><small>Utilidad de hoy${muestra}</small><strong>${dinero(salud.utilidadHoy)}</strong></div><div class="v130-kpi"><small>Créditos y préstamos por cobrar${c.datosConfirmados ? '' : ' (datos cargados)'}</small><strong>${dinero(salud.porCobrar)}</strong></div>`;
         salida.innerHTML = `<p style="margin:0 0 10px;color:var(--text-light);font-size:11px">${u?.rol === 'dueno' ? 'Vista del Dueño: operación, dinero y pendientes importantes.' : 'Tu espacio muestra únicamente información útil para tus tareas permitidas.'}</p>
             <div class="v130-kpis">
                 ${fin ? kpisDueno : ''}
@@ -228,7 +234,7 @@
         details.className = 'fold-card v130-panel';
         details.innerHTML = `<summary>📅 Agenda de cobros</summary><div class="fold-card-content" id="v130-agenda-contenido"></div>`;
         const salud = document.getElementById('v130-salud');
-        if(salud) salud.insertAdjacentElement('afterend', details); else sec.prepend(details);
+        if(salud) salud.insertAdjacentElement('afterend', details); else sec.appendChild(details);
     }
 
     function renderAgendaCobros() {
@@ -387,7 +393,7 @@
             const fecha = new Date(b.timestamp).toLocaleString('es-GT');
             div.innerHTML = `<strong>📝 ${b.items.length} línea(s) de ${nombre} sin terminar</strong><br><span style="color:var(--text-light)">Guardado automáticamente ${escapar(fecha)}.</span><div class="v130-draft-actions"><button class="v130-mini-btn" onclick="restaurarBorradorV130('${tipo}')">Continuar</button><button class="v130-mini-btn" onclick="borrarBorradorV130('${tipo}')">Descartar</button></div>`;
             const after = document.getElementById('v130-agenda-cobros') || document.getElementById('v130-salud');
-            if(after) after.insertAdjacentElement('afterend', div); else sec.prepend(div);
+            if(after) after.insertAdjacentElement('afterend', div); else sec.appendChild(div);
         });
     }
 
@@ -468,7 +474,7 @@
     }
 
     const GUIAS = {
-        inicio:['Revisa las prioridades del día.','Si hay cobros o agotados, abre el panel correspondiente.','Usa “¿Qué quieres hacer?” si no recuerdas dónde está una función.'],
+        inicio:['Revisa el dinero disponible y la ganancia en Finanzas.','Usa Personalizar resumen para elegir qué apartados ver.','Usa “¿Qué quieres hacer?” si no recuerdas dónde está una función.'],
         ingreso:['Elige producto existente o nuevo.','Escribe la cantidad real que entra y su costo.','Agrega a la lista y confirma el ingreso cuando todo esté correcto.'],
         inventario:['Busca por nombre o código.','Revisa stock, mínimo y costo según tus permisos.','Usa historial de costos o etiquetas solo cuando lo necesites.'],
         ventas:['Identifica al cliente.','Agrega productos y gastos del trabajo.','Revisa cobro, factura y total antes de confirmar.'],
@@ -503,7 +509,7 @@
         if(!modoCapacitacion()) return;
         const p=pestañaVisible(), pasos=GUIAS[p]; if(!pasos) return;
         const sec=document.getElementById({inicio:'sec-inicio',ingreso:'sec-ingreso',inventario:'sec-inventario',ventas:'sec-ventas',cotizacion:'sec-cotizacion',caja:'sec-caja',alertas:'sec-alertas',ajustes:'sec-ajustes',buscador:'sec-buscador'}[p]); if(!sec) return;
-        const div=document.createElement('div'); div.className='v130-guide'; div.innerHTML=`<strong>🎓 Guía rápida</strong><ol>${pasos.map(x=>`<li>${escapar(x)}</li>`).join('')}</ol>`; sec.prepend(div);
+        const div=document.createElement('div'); div.className='v130-guide'; div.innerHTML=`<strong>🎓 Guía rápida</strong><ol>${pasos.map(x=>`<li>${escapar(x)}</li>`).join('')}</ol>`; if(p==='inicio') document.getElementById('panel-inicio-1')?.after(div); else sec.prepend(div);
     }
 
     function instalarGuiaPestañas() {

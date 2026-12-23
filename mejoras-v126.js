@@ -262,8 +262,7 @@
                 <div style="min-height:220px"><canvas id="v126-grafico-financiero"></canvas></div>
             </div>`;
 
-        const primer = sec.firstElementChild;
-        sec.insertBefore(details, primer);
+        sec.appendChild(details);
 
         const hoy = new Date();
         const iso = fechaInputLocal(hoy);
@@ -285,15 +284,20 @@
     }
 
     async function consultarResumenCompleto() {
-        if(consultaResumenEnCurso) return;
+        if(consultaResumenEnCurso || !global.puedeAbrirSeccionSubli?.('inicio')) return;
         const rango = rangoSeleccionado(); if(!rango) return;
         const boton = document.getElementById('v140-confirmar-periodo');
         consultaResumenEnCurso = true; if(boton) boton.disabled = true;
         try {
-            consultaResumen = await global.leerRangoConfirmadoSubli(['ventas','movimientos_caja'],rango.inicio,rango.fin);
+            const respuesta = await global.leerRangoConfirmadoSubli(['ventas','movimientos_caja'],rango.inicio,rango.fin);
+            consultaResumen = respuesta;
             renderResumenRango();
-        } catch(error) { alert('No se confirmó el período. ' + error.message); }
-        finally { consultaResumenEnCurso = false; if(boton) boton.disabled = false; }
+        } catch(error) {
+            consultaResumen = null;
+            renderResumenRango();
+            alert('No se confirmó el período. ' + error.message);
+        }
+        finally { consultaResumenEnCurso = false; if(boton) boton.disabled = !rangoSeleccionado(); }
     }
 
     function actualizarControlesResumen() {
@@ -328,9 +332,18 @@
         const rango = rangoSeleccionado();
         const nota = document.getElementById('v126-resumen-nota');
         if(!rango) {
-            if(nota) nota.textContent = 'Selecciona un rango válido.';
+            if(nota) nota.textContent = 'Revisa las fechas. El inicio debe ser anterior o igual al final.';
+            document.querySelectorAll('#v126-resumen-financiero .v126-kpi strong').forEach(el => el.textContent = '—');
+            const flujo = document.getElementById('v140-flujo-caja');
+            if(flujo) flujo.textContent = '';
+            graficoResumen?.destroy();
+            graficoResumen = null;
+            document.getElementById('v140-confirmar-periodo').disabled = true;
             return;
         }
+        document.getElementById('v140-confirmar-periodo').disabled = consultaResumenEnCurso;
+        if(consultaResumen?.config?.revisionGlobal != null && global.subliRevisionFinanciera != null
+            && global.subliRevisionFinanciera > consultaResumen.config.revisionGlobal) consultaResumen = null;
         const confirmado = consultaResumen?.inicio === rango.inicio && consultaResumen?.fin === rango.fin;
         const resumen = core.resumenVentasRango(confirmado ? consultaResumen.ventas : ventas, rango.inicio, rango.fin);
         const flujoElemento = document.getElementById('v140-flujo-caja');
@@ -345,7 +358,7 @@
         asignar('v126-kpi-produccion', resumen.produccion);
         asignar('v126-kpi-sat', resumen.sat);
         asignar('v126-kpi-utilidad', resumen.utilidad);
-        if(nota) nota.textContent = `${confirmado ? "Período completo consultado " + new Date(consultaResumen.confirmadoEn).toLocaleString("es-GT") : "Vista parcial: ventas cargadas en este dispositivo; consulta el servidor para completar el período"}. ${resumen.operaciones} operación(es). “Ventas” muestra lo vendido; “cobrado” muestra el acumulado de esas ventas, incluidos abonos posteriores y anticipos aplicados; no es el flujo de caja del período.`;
+        if(nota) nota.textContent = `${confirmado ? "Corte del período consultado el " + new Date(consultaResumen.confirmadoEn).toLocaleString("es-GT") : "Vista parcial: ventas cargadas en este dispositivo; consulta el servidor para completar el período"}. ${resumen.operaciones} operación(es). “Cobrado” incluye abonos posteriores y anticipos aplicados a estas ventas. Consulta nuevamente para incluir cambios recientes.`;
 
         const canvas = document.getElementById('v126-grafico-financiero');
         if(!canvas || typeof global.Chart !== 'function') return;

@@ -535,10 +535,10 @@
 
     function saldoCreditoCalculadoCliente(clienteId) {
         const cliente = clientes.find(c => String(c.id) === String(clienteId));
-        if (cliente && Number.isFinite(Number(cliente.saldoCredito))) {
+        if (!creditosPendientesConfirmados && cliente?.saldoCredito != null && String(cliente.saldoCredito).trim() && Number.isFinite(Number(cliente.saldoCredito))) {
             return core.redondearMoneda(Math.max(0, Number(cliente.saldoCredito)));
         }
-        const fuente = creditosPendientesConfirmados || ventasCreditoPendiente.length ? ventasCreditoPendiente : ventas;
+        const fuente = core.ventasParaCobros(ventas, ventasCreditoPendiente, creditosPendientesConfirmados);
         return core.redondearMoneda(fuente
             .filter(v => !v.anulada && String(v.clienteId) === String(clienteId))
             .reduce((total, v) => total + Math.max(0, Number(v.saldoPendiente) || 0), 0));
