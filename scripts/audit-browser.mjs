@@ -40,8 +40,10 @@ export const getDocs=async ref=>{
   if(p.kind==='where') docs=docs.filter(d=>{const v=d.data()[p.key];return p.op==='>='?v>=p.value:p.op==='<='?v<=p.value:p.op==='>'?v>p.value:p.op==='<'?v<p.value:v===p.value;});
   if(p.kind==='order') docs.sort((a,b)=>{const x=a.data()[p.key],y=b.data()[p.key];return (x<y?-1:x>y?1:a.id.localeCompare(b.id))*(p.direction==='desc'?-1:1);});
   if(p.kind==='cursor') {const i=docs.findIndex(d=>d.id===p.ref.id);docs=docs.slice(i+1);}
-  if(p.kind==='limit') docs=docs.slice(0,p.n);
  }
+ // Aplicar el límite a la página que empieza después del cursor, aunque el límite se haya declarado antes.
+ const limite=ref.parts?.find(p=>p.kind==='limit');
+ if(limite) docs=docs.slice(0,limite.n);
  return {docs,size:docs.length,metadata:{fromCache:false,hasPendingWrites:false},forEach:fn=>docs.forEach(fn)};
 };
 const emitir=()=>setTimeout(()=>{for(const l of f.listeners)Promise.resolve(l.ref.type==='doc'?snapshot(l.ref):getDocs(l.ref)).then(l.fn);},0);
@@ -188,7 +190,7 @@ for(const viewport of [{width:1365,height:900},{width:393,height:852}]) {
    const t=Date.parse('2026-11-01T00:00:00-06:00');
    const e={timestamp:t,ingresoTotal:100,saldoPendiente:25,anticipoAplicado:10,costosProductos:30,
     costoTinta:4.25,costoManoObra:10.75,costoEnvio:5,impuestoSAT:5,ganancia:45};
-   for(let i=0;i<60;i++) __fixture.base.set('ventas/ej'+i,{...e,id:'ej'+i});
+   for(let i=0;i<240;i++) __fixture.base.set('ventas/ej'+i,{...e,id:'ej'+i});
    __fixture.base.set('ventas/antes',{...e,id:'antes',timestamp:t-1});
    __fixture.base.set('ventas/void',{...e,id:'void',anulada:true});
    __fixture.base.set('ventas/perdida',{id:'perdida',timestamp:t+86400000,ingresoTotal:1,costosProductos:2,ganancia:-1});
@@ -200,11 +202,11 @@ for(const viewport of [{width:1365,height:900},{width:393,height:852}]) {
   assert.deepEqual(await filas.allTextContents(),['Q 45.00','Q 100.00','Q 75.00','Q 30.00','Q 20.00','Q 5.00']);
   await page.locator('#v140-confirmar-periodo').click();
   await page.waitForSelector('#v126-resumen-nota[data-estado=confirmado]');
-  assert.match(await nota.textContent(),/61 ventas/);
-  assert.deepEqual(await filas.allTextContents(),['Q 2699.00','Q 6001.00','Q 4501.00','Q 1802.00','Q 1200.00','Q 300.00']);
+  assert.match(await nota.textContent(),/241 ventas/);
+  assert.deepEqual(await filas.allTextContents(),['Q 10799.00','Q 24001.00','Q 18001.00','Q 7202.00','Q 4800.00','Q 1200.00']);
   assert.equal(await page.locator('#resultado-margen').textContent(),'Margen 45.0 %');
   await page.locator('#detalle-resultado summary').click();
-  assert.deepEqual(await page.locator('.gastos-periodo dd:visible').allTextContents(),['Q 255.00','Q 645.00','Q 300.00']);
+  assert.deepEqual(await page.locator('.gastos-periodo dd:visible').allTextContents(),['Q 1020.00','Q 2580.00','Q 1200.00']);
   for(const tema of ['noche','claro','grafito','contraste','sistema']) {
    const cabe=await page.evaluate(tema=>{
     cambiarTemaVisualV128(tema);
@@ -221,7 +223,7 @@ for(const viewport of [{width:1365,height:900},{width:393,height:852}]) {
   await page.waitForSelector('#v126-resumen-nota[data-estado=confirmado]');
   assert.equal(await page.locator('.perdida #v126-kpi-utilidad').textContent(),'Q -1.00');
   assert.equal(await page.locator('#dash-total-caja').textContent(),caja);
-  assert.equal(await cuenta(page,'ventas'),63);
+  assert.equal(await cuenta(page,'ventas'),243);
   assert.deepEqual(avisos,[]);
  });
  await escenario(viewport,'Un rango inválido limpia saldos y no se confunde con una consulta correcta',async page=>{
