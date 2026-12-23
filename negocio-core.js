@@ -441,6 +441,46 @@
         };
     }
 
+    // No perder pendientes antiguos ni revivir ventas saldadas al combinar cachés.
+    // Una consulta completa, incluso vacía, sustituye a las dos listas parciales.
+    function ventasParaCobros(ventas, pendientes, confirmados = false) {
+        if(confirmados && Array.isArray(pendientes)) return pendientes;
+        const porId = new Map(), sinId = [];
+        for(const lista of [pendientes, ventas]) {
+            if(!Array.isArray(lista)) continue;
+            for(const v of lista) {
+                if(!v) continue;
+                const id = String(v.id ?? '');
+                if(!id) { sinId.push(v); continue; }
+                const anterior = porId.get(id);
+                if(!anterior || numeroFinito(v.revision) >= numeroFinito(anterior.revision)) porId.set(id, v);
+            }
+        }
+        return [...sinId, ...porId.values()];
+    }
+
+    function valorInventarioActual(productos) {
+        // Misma unidad de redondeo que cada renglón del reporte de inventario.
+        let centavos = 0;
+        for(const p of productos || []) {
+            if(!p || p.isService) continue;
+            centavos += aCentavos(Math.max(0, numeroFinito(p.stock)) * Math.max(0, numeroFinito(p.costo)));
+        }
+        return desdeCentavos(centavos);
+    }
+
+    function cobroHistorico(venta) {
+        const informado = v => v != null && String(v).trim() !== '' && Number.isFinite(Number(v));
+        const total = Math.max(0, aCentavos(venta.ingresoTotal));
+        const anticipo = Math.max(0, aCentavos(venta.anticipoAplicado));
+        const aplicado = informado(venta.montoCobradoTotal) ? aCentavos(venta.montoCobradoTotal)
+            : informado(venta.saldoPendiente) ? total - aCentavos(venta.saldoPendiente)
+            : informado(venta.montoPagadoDinero) ? aCentavos(venta.montoPagadoDinero) + anticipo : total;
+        const cobrado = Math.max(0, Math.min(total, aplicado));
+        const dinero = informado(venta.montoPagadoDinero) ? aCentavos(venta.montoPagadoDinero) : cobrado - anticipo;
+        return { cobrado:desdeCentavos(cobrado), dinero:desdeCentavos(Math.max(0,dinero)) };
+    }
+
     function calcularCreditoPendiente(clientes, ventas, creditosConfirmados = false) {
         const cuentas = new Map();
         let sinCliente = 0;
@@ -860,6 +900,7 @@
         normalizarFondos,
         totalFondos,
         normalizarSaldosDinero,
+        ventasParaCobros, valorInventarioActual, cobroHistorico,
         calcularCreditoPendiente,
         ubicacionMetodoPago,
         calcularTramoProporcionalMoneda,

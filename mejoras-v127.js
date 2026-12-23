@@ -335,6 +335,7 @@
             entrada.focus();
         };
         global.irSeccionAsistente = function(pestana) {
+            if(['opciones','ajustes'].includes(pestana)) return global.accederAjustesProtegidos();
             if(typeof global.cambiarPestaña === 'function') global.cambiarPestaña(pestana);
         };
     }

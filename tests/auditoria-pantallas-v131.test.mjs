@@ -95,7 +95,7 @@ test('retiro sin saldo en el origen conserva íntegra la contabilidad',async()=>
 });
 test('los formularios de trabajo abren juntos y los historiales quedan plegados',()=>{
  const panels=[...html.matchAll(/<details[^>]*data-pantalla-panel=[^>]*>/g)].map(m=>m[0]);
- assert.deepEqual(panels.filter(p=>/\sopen(?:\s|=|>)/.test(p)).map(p=>p.match(/id="([^"]+)"/)[1]).sort(),['panel-cotizacion-1','panel-ingreso-1','panel-ventas-1']);
+ assert.deepEqual(panels.filter(p=>/\sopen(?:\s|=|>)/.test(p)).map(p=>p.match(/id="([^"]+)"/)[1]).sort(),['panel-cotizacion-1','panel-ingreso-1','panel-inicio-1','panel-ventas-1']);
  for (const id of ['panel-cotizacion-4','panel-ingreso-3','panel-ventas-4']) assert.ok(panels.some(p=>p.includes(id)));
  const ui=leer('pantallas-v131.js');assert.doesNotThrow(()=>new Function(ui));assert.doesNotMatch(ui,/setDoc|runTransaction|setInterval|MutationObserver/);assert.match(ui,/subli-panel-oculto/);
 });

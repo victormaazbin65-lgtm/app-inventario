@@ -79,6 +79,7 @@
         const inicio = Number(desde);
         const fin = Number(hasta);
         const dias = new Map();
+        const centavos = global.SubliNegocioCore?.aCentavos || (v => Math.sign(numero(v)) * Math.round((Math.abs(numero(v)) + Number.EPSILON) * 100));
         const total = {
             ventas: 0,
             cobrado: 0,
@@ -96,12 +97,12 @@
             if(!Number.isFinite(ts) || ts < inicio || ts > fin) continue;
 
             const fila = {
-                ventas: numero(venta.ingresoTotal),
-                cobrado: numero(venta.montoCobradoTotal, numero(venta.ingresoTotal)),
-                costoProductos: numero(venta.costosProductos),
-                produccion: numero(venta.costoTinta) + numero(venta.costoManoObra) + numero(venta.costoEnvio),
-                sat: numero(venta.impuestoSAT),
-                utilidad: numero(venta.ganancia, numero(venta.gananciaNeta)),
+                ventas: centavos(venta.ingresoTotal),
+                cobrado: centavos(global.SubliNegocioCore?.cobroHistorico?.(venta).cobrado ?? venta.montoCobradoTotal ?? venta.ingresoTotal),
+                costoProductos: centavos(venta.costosProductos),
+                produccion: centavos(venta.costoTinta) + centavos(venta.costoManoObra) + centavos(venta.costoEnvio),
+                sat: centavos(venta.impuestoSAT),
+                utilidad: centavos(venta.ganancia ?? venta.gananciaNeta),
                 operaciones: 1
             };
 
@@ -112,12 +113,12 @@
             Object.keys(total).forEach(clave => { acumulado[clave] += fila[clave]; });
         }
 
-        const redondear = valor => Math.round((numero(valor) + Number.EPSILON) * 100) / 100;
+        const desdeCentavos = valor => valor / 100;
         ['ventas', 'cobrado', 'costoProductos', 'produccion', 'sat', 'utilidad'].forEach(clave => {
-            total[clave] = redondear(total[clave]);
+            total[clave] = desdeCentavos(total[clave]);
         });
         const diasOrdenados = Array.from(dias.values()).sort((a, b) => a.dia.localeCompare(b.dia));
-        diasOrdenados.forEach(fila => ['ventas', 'cobrado', 'costoProductos', 'produccion', 'sat', 'utilidad'].forEach(clave => fila[clave] = redondear(fila[clave])));
+        diasOrdenados.forEach(fila => ['ventas', 'cobrado', 'costoProductos', 'produccion', 'sat', 'utilidad'].forEach(clave => fila[clave] = desdeCentavos(fila[clave])));
         return { ...total, cobradoVentasPeriodo:total.cobrado, tipoCobrado:'acumulado_ventas_del_periodo', dias: diasOrdenados };
     }
 

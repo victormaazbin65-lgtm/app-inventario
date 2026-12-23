@@ -99,7 +99,7 @@ html[data-modelo-visual][data-tema-visual] .v127-loan-state.error{border-color:v
         return new Promise(resolve => {
             const script = document.createElement('script');
             script.id = id;
-            script.src = './assets/1.4.4/' + src.replace(/^\.\//, '');
+            script.src = './assets/1.5.0/' + src.replace(/^\.\//, '');
             script.async = true;
             script.onload = () => resolve(true);
             script.onerror = () => {
@@ -147,6 +147,11 @@ html[data-modelo-visual][data-tema-visual] .v127-loan-state.error{border-color:v
                 if(pausa > 0) await esperar(pausa);
             }
             mejorasCompletas = true;
+        } catch(error) {
+            document.getElementById('sec-inicio')?.classList.add('sin-preferencias');
+            const aviso = document.getElementById('aviso-pantallas');
+            if(aviso) aviso.textContent = 'No se pudieron cargar todas las preferencias. Vuelve a conectarte o recarga al terminar tus operaciones.';
+            throw error;
         } finally {
             cargaMejorasIniciada = false;
         }

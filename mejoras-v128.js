@@ -172,7 +172,7 @@
             if(typeof global.cambiarPestaña === 'function') global.cambiarPestaña('inicio');
             const panel = document.getElementById('panel-inteligente');
             const details = panel?.closest('details');
-            if(details) details.open = true;
+            if(details) { global.subliAbrirPanel?.(details); details.open = true; }
             const contenedor = document.getElementById('consulta-inteligente-contenedor');
             if(contenedor && getComputedStyle(contenedor).display === 'none') {
                 alert('Activa el módulo de preguntas del Centro Inteligente desde Opciones para usar la ayuda rápida.');

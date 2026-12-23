@@ -11,7 +11,7 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
-    <script src="./assets/1.4.4/visual-preferences.js"></script>
+    <script src="./assets/1.5.0/visual-preferences.js"></script>
 <style>
         body.v126-ocultar-finanzas .cost-text,
         body.v126-ocultar-finanzas .profit-text,
@@ -633,6 +633,81 @@
             html[data-modelo-visual="profesional"] .dash-grid { grid-template-columns: 1fr; }
             html[data-modelo-visual="profesional"] .card { padding: 17px; }
         }
+        /* El resumen usa los colores del tema y deja las acciones a mano en una pantalla estrecha. */
+        #main-logo-container {margin:0 auto 12px}
+        #main-logo-container #logo-img {max-height:76px;max-width:150px;border-radius:10px}
+        #main-logo-container #main-nombre-negocio {display:inline-block;vertical-align:middle;margin:4px 8px!important;font-size:21px!important}
+        #main-logo-container .logo-wrapper {vertical-align:middle}
+        #main-logo-container .file-input-wrapper {vertical-align:middle}
+        #main-app :is(details[id],.subli-panel) {scroll-margin-top:100px}
+        #panel-inicio-1>.fold-card-content {padding:12px 16px 16px}
+        #panel-inicio-1>.fold-card-content>.card {padding:0;background:none;border:0;box-shadow:none;margin:0}
+        #panel-inicio-1>summary {padding:14px 18px;font-size:18px}
+        .cabecera-finanzas,.tareas-inicio,.opciones-resumen {display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+        .cabecera-finanzas {justify-content:space-between;font-size:13px;color:var(--text-light)}
+        #panel-inicio-1 .dash-grid {grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+        #panel-inicio-1 .dash-card {display:flex;flex-direction:column;align-items:start;text-align:left;min-width:0;padding:15px;box-shadow:none;overflow-wrap:anywhere}
+        #panel-inicio-1 .dash-title {font-size:13px;text-transform:none;letter-spacing:0;font-weight:600}
+        #panel-inicio-1 .dash-value {font-size:clamp(20px,2.2vw,29px);margin:2px 0 6px}
+        #panel-inicio-1 .dash-card.bg-dark {background:linear-gradient(130deg,#15446c,#0c2849);color:white;border-color:#38bdf8}
+        #panel-inicio-1 .dash-card.bg-dark .dash-title,#panel-inicio-1 .dash-card.bg-dark .dash-value {color:white}
+        #panel-inicio-1 .dash-btn,.retiro-breve summary {margin-top:auto;min-height:34px;display:flex;align-items:center;justify-content:center;font-size:12px;border-radius:8px;cursor:pointer}
+        .retiro-breve{margin-top:auto;max-width:100%}
+        .retiro-breve summary{background:rgba(0,0,0,.25);padding:0 12px;border:1px solid rgba(255,255,255,.22)}
+        .retiro-breve[open] {width:100%}
+        .retiro-breve[open] summary{min-height:26px}
+        .retiro-breve[open] div{flex-wrap:wrap}
+        .retiro-breve[open] div>*{flex:1;min-width:86px}
+        #panel-inicio-1 .quick-finance-actions {margin-top:14px}
+        #panel-inicio-1 .quick-finance-actions>*:not(label) {min-height:39px}
+        .cabecera-finanzas button,.tareas-inicio button,#resumen-mas,.opciones-resumen button,#pantallas-restablecer {
+            border:1px solid var(--border-color);color:var(--text-dark);background:var(--card-bg);font:inherit;font-weight:600;
+            font-size:13px;border-radius:10px;padding:9px 12px;min-height:40px;cursor:pointer}
+        .tareas-inicio button{flex:1 1 145px;min-height:46px}
+        .tareas-inicio button:first-child,.opciones-resumen button[aria-pressed=true]{background:#1264bd;color:white;border-color:#297ade}
+        .cabecera-finanzas button:hover,.tareas-inicio button:hover,#resumen-mas:hover,.opciones-resumen button:hover {border-color:var(--primary-blue)}
+        #resumen-mas {width:100%;margin-bottom:12px}
+        #sec-inicio:not(.resumen-listo):not(.sin-preferencias) .resumen-extra {display:none}
+        #sec-inicio:not(.resumen-listo) #resumen-mas {display:none}
+        #sec-inicio .subli-panel-oculto, #resumen-mas[hidden] {display:none!important}
+        #sec-inicio>details:not(#panel-inicio-1) .card {margin-top:0!important}
+        #sec-inicio>details:not(#panel-inicio-1) .card>.section-title:first-child {display:none}
+        #ajuste-pantallas .pantallas-fila input {width:19px;height:19px;accent-color:var(--primary-blue)}
+        #ajuste-pantallas .pantallas-fila label {cursor:pointer;text-transform:none;font-size:14px;overflow-wrap:anywhere}
+        #ajuste-pantallas .pantallas-fila button {background:var(--bg-color);border:1px solid var(--border-color);color:var(--text-dark);border-radius:8px;font-size:18px;cursor:pointer}
+        #ajuste-pantallas .pantallas-fila button:disabled {opacity:.4;cursor:default}
+        #ajuste-pantallas .pantallas-grupo>summary {padding:5px}
+        #ajuste-pantallas .pantallas-grupo>summary::after{content:" ＋";float:right}
+        #ajuste-pantallas .pantallas-grupo[open]>summary::after{content:" −"}
+        #ajuste-pantallas .pantallas-grupo>summary{list-style:none}
+        #main-app :focus-visible {outline:3px solid #60a5fa;outline-offset:3px}
+        @media(max-width:760px) {
+            #panel-inicio-1 .dash-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+            #panel-inicio-1>.fold-card-content {padding:10px}
+            #panel-inicio-1 .dash-card {padding:11px;border-radius:11px}
+            #panel-inicio-1 .dash-title {font-size:12px}
+            #panel-inicio-1 .dash-value {font-size:clamp(16px,4.7vw,22px)}
+            #panel-inicio-1 .quick-finance-actions {display:grid;grid-template-columns:auto 1fr}
+            .tareas-inicio {display:grid;grid-template-columns:1fr 1fr}
+            .tareas-inicio button {padding:8px}
+            #main-logo-container #logo-img {max-height:57px}
+            #main-logo-container #main-nombre-negocio {font-size:18px!important}
+            #ajuste-pantallas>.fold-card-content {padding:10px}
+        }
+        #main-app .v130-commandbar #v128-ayuda-global {position:static;box-shadow:none;min-height:38px;align-self:center}
+        #panel-inicio-1 #cobertura-credito {font-size:11px;margin-bottom:5px}
+        #panel-inicio-1 .quick-finance-actions #btn-retiro-inteligente {background:#047857!important}
+        @media(max-width:700px){
+            #main-app .v130-commandbar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px;padding:6px;margin-bottom:8px}
+            #main-app #v130-sync{grid-column:1/-1;grid-row:2;justify-self:start;padding:3px 7px}
+            #main-app .v130-command-trigger>span:nth-child(2)>span {display:none}
+            #main-app .tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;padding:4px;margin-bottom:10px}
+            #main-app .tabs .tab-btn {min-width:0;min-height:43px;white-space:normal;overflow-wrap:anywhere;padding:4px 0;font-size:11px;flex-direction:column;gap:2px;line-height:1.1}
+            #main-app .tabs .nav-icon{display:block;font-size:14px}
+            #main-app .tabs .nav-label {display:block;font-size:11px}
+            #main-app :is(details[id],.subli-panel) {scroll-margin-top:112px}
+        }
+        @media(max-width:350px){#panel-inicio-1 .dash-grid{grid-template-columns:1fr}}
     </style>
 <style>#dialogo-entrega{background:var(--card-bg);color:var(--text-dark);border:1px solid var(--border-color);border-radius:12px;width:min(90vw,470px);max-height:85vh}#dialogo-entrega::backdrop{background:#0008}#form-entrega{display:grid;gap:12px}#form-entrega label,#recepcion-orden label{display:grid;gap:4px}#recepcion-orden summary{cursor:pointer}#orden-recepcion-lineas article,#entregas-lista article{padding:12px 0;border-bottom:1px solid var(--border-color)}.flujo-campos{margin:0;padding:0;border:0;min-width:0}.flujo-separador{border:0;border-top:1px solid var(--border-color);margin:22px 0}.flujo-acciones{display:flex;gap:8px;flex-wrap:wrap}.flujo-campos:disabled{opacity:.72}#anticipo-conversion:not([hidden]){padding:12px;border:1px solid var(--border-color);border-radius:8px;margin-bottom:12px}#estado-guardado-venta:empty,#consulta-huellas:empty{display:none}</style></head>
 <body>
@@ -700,7 +775,45 @@
         </div>
 
         <div id="sec-inicio" style="display: block;">
-            <button class="btn-sm btn-edit" onclick="abrirEntregasHoy()">Ver entregas de hoy</button>
+            <details open id="panel-inicio-1" class="fold-card subli-panel v126-compact-details" data-pantalla-panel="inicio-1"><summary>Panel de Finanzas</summary><div class="fold-card-content"><div class="card">
+                <div class="cabecera-finanzas">
+                    <span>Saldos del negocio</span>
+                    <button type="button" id="personalizar-inicio" onclick="accederAjustesProtegidos('pantallas','resumen')">Personalizar resumen</button>
+                </div>
+                <div class="dash-grid">
+                    <div class="dash-card bg-dark"><p class="dash-title">Total en efectivo y banco</p><p class="dash-value" id="dash-total-caja">Q 0.00</p><p style="font-size: 11px; margin-top: 5px; opacity: 0.8;">Incluye anticipos y fondos reservados</p></div>
+                    <div class="dash-card bg-green">
+                        <p class="dash-title">Ganancia libre</p><p class="dash-value" id="dash-ganancia">Q 0.00</p>
+                        <details class="retiro-breve"><summary>Retirar</summary><div style="display:flex;gap:5px;margin-top:8px"><input aria-label="Monto a retirar de Ganancia libre" type="number" id="ret-ganancia" step="0.01" min="0" placeholder="Q monto" style="width: 60%; padding: 5px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.2); font-size: 12px; text-align: center; background: #374151; color: white;"><button class="dash-btn" style="margin-top: 0; width: 40%; padding: 5px;" onclick="retirarGanancia()">Retirar</button></div></details>
+                    </div>
+                    <div class="dash-card bg-green"><p class="dash-title">Efectivo</p><p class="dash-value" id="dash-efectivo">Q 0.00</p><button class="dash-btn" onclick="abrirTareaSubli('caja', 'caja-movimientos')">Movimientos</button></div>
+                    <div class="dash-card bg-blue"><p class="dash-title">Banco</p><p class="dash-value" id="dash-banco">Q 0.00</p><button class="dash-btn" onclick="abrirTareaSubli('caja', 'caja-traslado')">Transferir</button></div>
+                    <div class="dash-card bg-orange"><p class="dash-title">Crédito por cobrar</p><p class="dash-value" id="dash-credito-pendiente">Q 0.00</p><small id="cobertura-credito"></small><button class="dash-btn" onclick="accederAjustesProtegidos('clientes', 'creditos')">Ver cuentas</button></div>
+                    <div class="dash-card bg-blue"><p class="dash-title">Valor del inventario</p><p class="dash-value" id="dash-valor-inv">—</p><p style="font-size: 11px; margin-top: 5px; opacity: 0.8;">Mercadería al costo</p></div>
+                    <div class="dash-card resumen-extra bg-purple"><p class="dash-title">Anticipos pendientes</p><p class="dash-value" id="dash-anticipos-pendientes">Q 0.00</p><button class="dash-btn" onclick="accederAjustesProtegidos('clientes', 'anticipos')">Ver anticipos</button></div>
+                    <div class="dash-card resumen-extra bg-purple">
+                        <p class="dash-title">Fondo: Productos</p><p class="dash-value" id="dash-costo-producto">Q 0.00</p>
+                        <details class="retiro-breve"><summary>Retirar</summary><div style="display:flex;gap:5px;margin-top:8px"><input aria-label="Monto a retirar de Productos" type="number" id="ret-prod" step="0.01" min="0" placeholder="Q monto" style="width: 60%; padding: 5px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.2); font-size: 12px; text-align: center; background: #374151; color: white;"><button class="dash-btn" style="margin-top: 0; width: 40%; padding: 5px;" onclick="retirarCostoProducto()">Retirar</button></div></details>
+                    </div>
+                    <div class="dash-card resumen-extra bg-orange">
+                        <p class="dash-title">Fondo: <span data-label-produccion>Luz y Tinta</span></p><p class="dash-value" id="dash-costo-luz">Q 0.00</p><p class="item-details">Reserva producción, mano de obra y envío.</p>
+                        <details class="retiro-breve"><summary>Retirar</summary><div style="display:flex;gap:5px;margin-top:8px"><input aria-label="Monto a retirar de Producción" type="number" id="ret-luz" step="0.01" min="0" placeholder="Q monto" style="width: 60%; padding: 5px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.2); font-size: 12px; text-align: center; background: #374151; color: white;"><button class="dash-btn" style="margin-top: 0; width: 40%; padding: 5px;" onclick="retirarCostoLuz()">Retirar</button></div></details>
+                    </div>
+                    <div class="dash-card resumen-extra bg-gray">
+                        <p class="dash-title">Fondo: Impuestos (SAT)</p><p class="dash-value" id="dash-fondo-impuestos">Q 0.00</p>
+                        <details class="retiro-breve"><summary>Retirar</summary><div style="display:flex;gap:5px;margin-top:8px"><input aria-label="Monto a retirar de Impuestos" type="number" id="ret-impuesto" step="0.01" min="0" placeholder="Q monto" style="width: 60%; padding: 5px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.2); font-size: 12px; text-align: center; background: #374151; color: white;"><button class="dash-btn" style="margin-top: 0; width: 40%; padding: 5px;" onclick="retirarImpuesto()">Retirar</button></div></details>
+                    </div>
+                </div>
+                <div class="quick-finance-actions"><label for="retiro-origen-rapido" style="font-size:11px;color:var(--text-light);">Retirar de</label><select id="retiro-origen-rapido" style="padding:7px;width:auto;"><option value="efectivo">Efectivo</option><option value="banco">Banco</option></select><button class="btn-sm" style="background:#2465ab; color: white; padding: 9px 12px;" onclick="abrirTareaSubli('caja', 'panel-caja-1')">Ver caja</button><button id="btn-retiro-inteligente" class="btn-sm" style="background: var(--primary-green); color: white; padding: 9px 12px;" onclick="abrirRetiroInteligente()">Retiro inteligente</button></div>
+            </div></div></details>
+            <div class="tareas-inicio" aria-label="Acciones rápidas">
+                <button type="button" onclick="abrirTareaSubli('ventas','panel-ventas-1')">＋ Nueva venta</button>
+                <button type="button" onclick="abrirTareaSubli('cotizacion','panel-cotizacion-1')">Cotizar</button>
+                <button type="button" onclick="abrirTareaSubli('ingreso','panel-ingreso-1')">Ingresar producto</button>
+                <button type="button" id="inicio-entregas" onclick="abrirEntregasHoy()">Entregas de hoy</button>
+            </div>
+            <button type="button" id="resumen-mas" hidden aria-expanded="false">Ver más apartados</button>
+            <details id="panel-centro-inteligente" class="resumen-extra fold-card v126-compact-details"><summary>Centro inteligente</summary><div class="fold-card-content">
             <div id="panel-inteligente" class="card smart-panel" style="display: none;">
                 <div class="smart-panel-header">
                     <div>
@@ -721,39 +834,8 @@
                 </div>
             </div>
 
-            <details id="panel-inicio-1" class="fold-card subli-panel v126-compact-details" data-pantalla-panel="inicio-1"><summary>Panel de Finanzas</summary><div class="fold-card-content"><div class="card">
-                <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; border-bottom: 2px solid var(--border-color); padding-bottom: 10px; margin-bottom: 15px;">
-                    <h3 class="section-title" style="margin-bottom: 0; border-bottom: none; padding-bottom: 0;">Panel de Finanzas</h3>
-                    <div class="quick-finance-actions"><label style="font-size:11px;color:var(--text-light);">Origen rápido</label><select id="retiro-origen-rapido" style="padding:7px;width:auto;"><option value="efectivo">Efectivo</option><option value="banco">Banco</option></select><button class="btn-sm" style="background: var(--primary-blue); color: white; padding: 9px 12px;" onclick="cambiarPestaña('caja')">🏦 Caja</button><button id="btn-retiro-inteligente" class="btn-sm" style="background: var(--primary-green); color: white; padding: 9px 12px;" onclick="abrirRetiroInteligente()">💵 Retiro inteligente</button></div>
-                </div>
-                
-                <div class="dash-grid">
-                    <div class="dash-card bg-blue"><p class="dash-title">Valor del Inventario</p><p class="dash-value" id="dash-valor-inv">Q 0.00</p><p style="font-size: 11px; margin-top: 5px; opacity: 0.8;">Capital físico (Mercadería)</p></div>
-                    <div class="dash-card bg-dark"><p class="dash-title">Dinero disponible</p><p class="dash-value" id="dash-total-caja">Q 0.00</p><p style="font-size: 11px; margin-top: 5px; opacity: 0.8;">Efectivo + banco, sin contar crédito pendiente</p></div>
-                    <div class="dash-card bg-green"><p class="dash-title">Efectivo</p><p class="dash-value" id="dash-efectivo">Q 0.00</p><button class="dash-btn" onclick="cambiarPestaña('caja')">Ver movimientos / retirar</button></div>
-                    <div class="dash-card bg-blue"><p class="dash-title">Banco</p><p class="dash-value" id="dash-banco">Q 0.00</p><button class="dash-btn" onclick="cambiarPestaña('caja')">Ver transferencias / retirar</button></div>
-                    <div class="dash-card bg-orange"><p class="dash-title">Crédito por cobrar</p><p class="dash-value" id="dash-credito-pendiente">Q 0.00</p><button class="dash-btn" onclick="accederAjustesProtegidos('clientes', 'creditos')">Ver cuentas</button></div>
-                    <div class="dash-card bg-purple"><p class="dash-title">Anticipos pendientes</p><p class="dash-value" id="dash-anticipos-pendientes">Q 0.00</p><button class="dash-btn" onclick="accederAjustesProtegidos('clientes', 'anticipos')">Ver anticipos</button></div>
-                    
-                    <div class="dash-card bg-purple">
-                        <p class="dash-title">Fondo: Productos</p><p class="dash-value" id="dash-costo-producto">Q 0.00</p>
-                        <div style="display: flex; gap: 5px; margin-top: 15px;"><input type="number" id="ret-prod" step="0.01" min="0" placeholder="Q monto" style="width: 60%; padding: 5px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.2); font-size: 12px; text-align: center; background: #374151; color: white;"><button class="dash-btn" style="margin-top: 0; width: 40%; padding: 5px;" onclick="retirarCostoProducto()">Retirar</button></div>
-                    </div>
-                    <div class="dash-card bg-orange">
-                        <p class="dash-title">Fondo: <span data-label-produccion>Luz y Tinta</span></p><p class="dash-value" id="dash-costo-luz">Q 0.00</p><p class="item-details">Reserva producción, mano de obra y envío.</p>
-                        <div style="display: flex; gap: 5px; margin-top: 15px;"><input type="number" id="ret-luz" step="0.01" min="0" placeholder="Q monto" style="width: 60%; padding: 5px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.2); font-size: 12px; text-align: center; background: #374151; color: white;"><button class="dash-btn" style="margin-top: 0; width: 40%; padding: 5px;" onclick="retirarCostoLuz()">Retirar</button></div>
-                    </div>
-                    <div class="dash-card bg-green">
-                        <p class="dash-title">Ganancia Libre</p><p class="dash-value" id="dash-ganancia">Q 0.00</p>
-                        <div style="display: flex; gap: 5px; margin-top: 15px;"><input type="number" id="ret-ganancia" step="0.01" min="0" placeholder="Q monto" style="width: 60%; padding: 5px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.2); font-size: 12px; text-align: center; background: #374151; color: white;"><button class="dash-btn" style="margin-top: 0; width: 40%; padding: 5px;" onclick="retirarGanancia()">Retirar</button></div>
-                    </div>
-                    <div class="dash-card bg-gray">
-                        <p class="dash-title">Fondo: Impuestos (SAT)</p><p class="dash-value" id="dash-fondo-impuestos">Q 0.00</p>
-                        <div style="display: flex; gap: 5px; margin-top: 15px;"><input type="number" id="ret-impuesto" step="0.01" min="0" placeholder="Q monto" style="width: 60%; padding: 5px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.2); font-size: 12px; text-align: center; background: #374151; color: white;"><button class="dash-btn" style="margin-top: 0; width: 40%; padding: 5px;" onclick="retirarImpuesto()">Retirar</button></div>
-                    </div>
-                </div>
-
-                <details id="panel-inicio-2" class="fold-card subli-panel v126-compact-details" data-pantalla-panel="inicio-2"><summary>💸 Historial de Retiros (Bitácora)</summary><div class="fold-card-content"><div class="card" style="margin-top: 25px;">
+            </div></details>
+            <details id="panel-inicio-2" class="resumen-extra fold-card subli-panel v126-compact-details" data-pantalla-panel="inicio-2"><summary>💸 Historial de Retiros (Bitácora)</summary><div class="fold-card-content"><div class="card" style="margin-top: 25px;">
                     <h3 class="section-title">💸 Historial de Retiros (Bitácora)</h3>
                     <button onclick="toggleHistorial('lista-retiros-historial')" style="width: 100%; padding: 10px; background: var(--card-bg); border: 1px solid var(--border-color); color: var(--text-dark); border-radius: 8px; cursor: pointer; margin-bottom: 10px; font-weight: bold;">👁️ Ver / Ocultar Historial</button>
                     <div id="lista-retiros-historial" style="max-height: 250px; overflow-y: auto; display: none;"></div>
@@ -762,25 +844,27 @@
                     <button id="retiros-cargar-mas" class="btn-main" type="button" onclick="cargarMasRetiros()">Cargar retiros anteriores</button>
                 </div></div></details>
 
-                <details id="panel-inicio-3" class="fold-card subli-panel v126-compact-details" data-pantalla-panel="inicio-3"><summary>Artículos Más Vendidos</summary><div class="fold-card-content"><div class="card" style="margin-top: 25px; background-color: var(--card-bg);">
+                <details id="panel-inicio-3" class="resumen-extra fold-card subli-panel v126-compact-details" data-pantalla-panel="inicio-3"><summary>Artículos Más Vendidos</summary><div class="fold-card-content"><div class="card" style="margin-top: 25px; background-color: var(--card-bg);">
                     <h3 class="section-title">Artículos Más Vendidos</h3>
                     <canvas id="graficoVentas" width="100%" height="45" style="background-color: var(--card-bg); border-radius: 8px; padding: 10px;"></canvas>
                 </div></div></details>
 
-                <details id="panel-inicio-4" class="fold-card subli-panel v126-compact-details" data-pantalla-panel="inicio-4"><summary>📅 Resumen Maestro Mensual</summary><div class="fold-card-content"><div class="card" style="margin-top: 25px;">
+                <details id="panel-inicio-4" class="resumen-extra fold-card subli-panel v126-compact-details" data-pantalla-panel="inicio-4"><summary>📅 Resumen Maestro Mensual</summary><div class="fold-card-content"><div class="card" style="margin-top: 25px;">
                     <h3 class="section-title">📅 Resumen Maestro Mensual</h3>
                     <p style="font-size: 12px; color: var(--text-light); margin-top: -5px;">Consulta rápida de ingresos sincronizados desde la nube.</p>
                     <div id="lista-resumen-mensual"></div>
                 </div></div></details>
 
+            <details id="inicio-herramientas" class="resumen-extra fold-card"><summary>Reporte de Excel y memoria del dispositivo</summary><div class="fold-card-content">
                 <div style="margin-top: 25px; text-align: center;">
                     <button onclick="generarReporteExcel()" style="background-color: var(--primary-green); color: white; padding: 12px 25px; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 14px; box-shadow: var(--shadow);">📂 Descargar Reporte Completo (Excel)</button>
                     <button onclick="let t=0; Object.keys(localStorage).forEach(k => { let val = localStorage.getItem(k); if(val) t += (val.length + k.length) * 2; }); alert('🔥 TOTAL USADO: '+(t/1024/1024).toFixed(2)+' MB de 5.00 MB');" style="background-color: #4b5563; color: white; padding: 12px 25px; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 14px; margin-top: 15px; width: 100%;">📊 Revisar Memoria del Dispositivo</button>
                 </div>
-            </div></div></details>
+            </div></details>
         </div>
 
         <div id="sec-ajustes" style="display: none;">
+            <div id="aviso-pantallas" class="compact-note" role="status">Cargando las opciones del resumen…</div>
             <details id="ajuste-interfaz" class="settings-section">
                 <summary>🖥️ Apariencia e interfaz</summary>
                 <div class="settings-section-content">
@@ -894,6 +978,13 @@
                 </div>
             </details>
 
+            <details id="ajuste-version" class="settings-section">
+                <summary>Volver a la versión anterior</summary>
+                <div class="settings-section-content">
+                    <p>Abre la versión 1.4.4 en esta pestaña con los datos actuales. Conserva tus ventas, existencias, cobros y usuarios. Para recuperar datos de otra fecha, usa Copias de seguridad.</p>
+                    <button type="button" class="btn-main" id="restaurar-programa" onclick="volverVersionAnterior()">Abrir la versión 1.4.4</button>
+                </div>
+            </details>
             <details id="ajuste-respaldo" class="settings-section">
                 <summary>💾 Copias de seguridad y restauración</summary>
                 <div class="settings-section-content">
@@ -1385,7 +1476,7 @@
             </div></div></details>
 
             <div class="management-grid">
-                <details class="fold-card">
+                <details id="caja-traslado" class="fold-card">
                     <summary>Transferir entre efectivo y banco</summary>
                     <div class="fold-card-content">
                     <h3 class="section-title">Transferir entre ubicaciones</h3>
@@ -1395,7 +1486,7 @@
                     <button class="btn-main btn-green" onclick="registrarTrasladoDinero()">Registrar traslado</button>
                     </div>
                 </details>
-                <details class="fold-card">
+                <details id="caja-retiro" class="fold-card">
                     <summary>Registrar un retiro general</summary>
                     <div class="fold-card-content">
                     <h3 class="section-title">Retiro general</h3>
@@ -1409,7 +1500,7 @@
                 </details>
             </div>
 
-            <details class="fold-card">
+            <details id="caja-prestamo" class="fold-card">
                 <summary>🤝 Dinero prestado que regresará</summary>
                 <div class="fold-card-content">
                 <h3 class="section-title">🤝 Dinero prestado que regresará</h3>
@@ -1427,7 +1518,7 @@
             </details>
 
             <div class="management-grid">
-                <details class="fold-card">
+                <details id="caja-devolucion" class="fold-card">
                     <summary>↩️ Devolución o reembolso</summary>
                     <div class="fold-card-content">
                     <h3 class="section-title">↩️ Devolución / reembolso</h3>
@@ -1442,7 +1533,7 @@
                     <button class="btn-main" onclick="registrarDevolucionVenta()">Registrar devolución</button>
                     </div>
                 </details>
-                <details class="fold-card">
+                <details id="caja-perdida" class="fold-card">
                     <summary>📉 Pérdida o merma</summary>
                     <div class="fold-card-content">
                     <h3 class="section-title">📉 Pérdida o merma</h3>
@@ -1456,7 +1547,7 @@
                 </details>
             </div>
 
-            <details class="fold-card">
+            <details id="caja-movimientos" class="fold-card">
                 <summary>📋 Bitácora de caja</summary>
                 <div class="fold-card-content">
                 <h3 class="section-title">Bitácora de caja</h3>
@@ -1677,14 +1768,14 @@
             </div>
         </div>
     </div>
-<script src="./assets/1.4.4/negocio-core.js"></script>
-    <script src="./assets/1.4.4/taller.js"></script>
-    <script src="./assets/1.4.4/historial-ventas.js"></script>
-    <script src="./assets/1.4.4/integridad-firebase.js"></script>
-    <script src="./assets/1.4.4/operaciones-pendientes.js"></script>
-    <script src="./assets/1.4.4/gestion-negocio.js"></script>
-    <script src="./assets/1.4.4/finanzas-negocio.js"></script>
-    <script src="./assets/1.4.4/respaldo-negocio.js"></script>
+<script src="./assets/1.5.0/negocio-core.js"></script>
+    <script src="./assets/1.5.0/taller.js"></script>
+    <script src="./assets/1.5.0/historial-ventas.js"></script>
+    <script src="./assets/1.5.0/integridad-firebase.js"></script>
+    <script src="./assets/1.5.0/operaciones-pendientes.js"></script>
+    <script src="./assets/1.5.0/gestion-negocio.js"></script>
+    <script src="./assets/1.5.0/finanzas-negocio.js"></script>
+    <script src="./assets/1.5.0/respaldo-negocio.js"></script>
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
@@ -1804,7 +1895,7 @@
         function cargarBuscadorBajoDemanda() {
             if(typeof window.renderBuscadorDisenos === 'function') return Promise.resolve(true);
             if(promesaBuscadorBajoDemanda) return promesaBuscadorBajoDemanda;
-            promesaBuscadorBajoDemanda = import('./assets/1.4.4/buscador.js')
+            promesaBuscadorBajoDemanda = import('./assets/1.5.0/buscador.js')
                 .then(() => true)
                 .catch(error => {
                     promesaBuscadorBajoDemanda = null;
@@ -2407,7 +2498,7 @@
                 seccion.dataset.plegablePreparado = '1';
                 seccion.addEventListener('toggle', () => {
                     if(!seccion.open) return;
-                    secciones.forEach(otra => { if(otra !== seccion) otra.open = false; });
+                    document.querySelectorAll('#sec-ajustes > .settings-section').forEach(otra => { if(otra !== seccion) otra.open = false; });
                     if(seccion.id === 'ajuste-clientes') renderGestionNegocio();
                 });
             });
@@ -2417,9 +2508,18 @@
             if(!currentUserData || currentUserData.rol !== 'dueno') return false;
             if(!apartado) return;
             prepararSeccionesConfiguracion();
-            const seccion = document.getElementById(`ajuste-${apartado}`);
+            const seccion = document.getElementById(apartado === 'diagnostico' ? 'v128-diagnostico' : `ajuste-${apartado}`);
+            if(!seccion && apartado === 'pantallas') {
+                window.addEventListener('subli:pantallas-listas', () => {
+                    if(document.getElementById('sec-ajustes')?.style.display === 'block' && currentUserData?.rol === 'dueno')
+                        abrirSeccionConfiguracion('pantallas', opcionCliente);
+                }, {once:true});
+                return;
+            }
             if(!seccion) return;
+            window.subliAbrirPanel?.(seccion);
             seccion.open = true;
+            if(apartado === 'pantallas' && opcionCliente === 'resumen') window.abrirOpcionesResumen?.();
             if(apartado === 'clientes') {
                 mostrarOpcionClientes(opcionCliente);
                 renderGestionNegocio();
@@ -2455,6 +2555,7 @@
         }
 
         function aplicarPermisos(user) {
+            window.prepararInicioSubli?.();
             window.limpiarConsultasTaller?.();
             const revisionIngresos = document.getElementById('boton-consulta-huellas');
             if (revisionIngresos) revisionIngresos.hidden = user.rol !== 'dueno';
@@ -3755,6 +3856,7 @@
                             datosCargadosDeLaNube = true;
                             if(!docSnap.metadata.fromCache) configuracionUsuariosConfirmada = true;
                             const data = docSnap.data();
+                            window.subliRevisionFinanciera = data.revisionGlobal;
                             if(!docSnap.metadata.fromCache && firmaConfigAnalisis30 && firmaConfigAnalisis30 !== JSON.stringify(data)) {
                                 ventasAnalisis30 = [];
                                 analisisVentas30Completo = false;
@@ -3842,11 +3944,15 @@
                             const venta = d.data();
                             if(!venta.anulada && aCentavos(venta.saldoPendiente) > 0) pendientes.push(venta);
                         });
+                        if(snap.metadata.fromCache || snap.metadata.hasPendingWrites) {
+                            creditosPendientesConfirmados = false;
+                            programarActualizacionSincronizacion();
+                        }
                         if(pendientes.length === 0 && snap.metadata.fromCache && ventasCreditoPendiente.length > 0) return;
                         ventasCreditoPendiente = pendientes;
                         creditosPendientesConfirmados = !snap.metadata.fromCache && !snap.metadata.hasPendingWrites;
                         programarActualizacionSincronizacion();
-                    }, error => { registrarEstadoSincronizacion('creditos', null, error); console.warn("No se pudo sincronizar la lista completa de créditos; se usarán los datos locales disponibles.", error); }), 950);
+                    }, error => { creditosPendientesConfirmados = false; programarActualizacionSincronizacion(); registrarEstadoSincronizacion('creditos', null, error); console.warn("No se pudo sincronizar la lista completa de créditos; se usarán los datos locales disponibles.", error); }), 950);
 
                     programarEscuchaFirebase(() => window.onSnapshot(window.query(window.collection(window.db, "ingresos"), window.orderBy("id", "desc"), window.limit(50)), (snap) => {
                         let temp = []; snap.forEach(d => temp.push(d.data()));
@@ -3929,6 +4035,17 @@
             return ['ingreso','inventario','ventas','cotizacion','alertas'].includes(pestana) && usuario.permisos?.[pestana] === true;
         }
 
+        function abrirTareaSubli(seccion, id) {
+            if(!cambiarPestaña(seccion)) return false;
+            const panel = document.getElementById(id);
+            if(panel) {
+                window.subliAbrirPanel?.(panel);
+                if(panel.tagName === 'DETAILS') panel.open = true;
+                panel.scrollIntoView({block:'start'});
+            }
+            return true;
+        }
+
         function cambiarPestaña(pestaña) {
             if(!puedeAbrirSeccionSubli(pestaña)) {
                 alert('Tu usuario no tiene permiso para abrir esta sección.');
@@ -3951,7 +4068,14 @@
             const btnPestaña = document.getElementById('tab-' + pestaña);
             if (btnPestaña) btnPestaña.classList.add('active');
             
-            if(pestaña === 'inicio') actualizarUI(); 
+            if(pestaña === 'inicio') {
+                const finanzas = document.getElementById('panel-inicio-1');
+                if(finanzas) finanzas.open = true;
+                actualizarUI();
+            }
+            const principal = { inventario:'panel-inventario-1', buscador:'panel-buscador-1', caja:'panel-caja-1', alertas:'panel-alertas-1' }[pestaña];
+            const panelPrincipal = principal && document.getElementById(principal);
+            if(panelPrincipal && !panelPrincipal.classList?.contains('subli-panel-oculto')) panelPrincipal.open = true;
             if(pestaña === 'ventas') actualizarUI();
             if(pestaña === 'ingreso') renderHistorialIngresos(); 
             if(pestaña === 'inventario') renderInventario();
@@ -7104,7 +7228,7 @@
             const moneda = configuracionNegocio.moneda || 'Q';
             const nombreProduccion = configuracionNegocio.nombreFondoProduccion || 'Luz y Tinta';
             const nombreManoObra = configuracionNegocio.nombreManoObra || 'Mano de obra / creación';
-            const valorInv = inv.reduce((sum, p) => sum + (p.isService ? 0 : (Math.max(0, numeroFinito(p.stock)) * Math.max(0, numeroFinito(p.costo)))), 0);
+            const valorInv = SubliNegocioCore.valorInventarioActual(inv);
             const ret = historialRetiros;
 
             const libro = XLSX.utils.book_new();
@@ -7124,7 +7248,7 @@
                 { Concepto: 'Valor total del inventario actual', [monto()]: redondear(valorInv) },
                 { Concepto: 'Dinero disponible en efectivo', [monto()]: redondear(saldosDinero.efectivo) },
                 { Concepto: 'Dinero disponible en banco', [monto()]: redondear(saldosDinero.banco) },
-                { Concepto: 'Crédito pendiente de clientes', [monto()]: SubliNegocioCore.calcularCreditoPendiente(clientes, creditosPendientesConfirmados ? ventasCreditoPendiente : fusionarPorId(ventasCreditoPendiente, vent), creditosPendientesConfirmados) },
+                { Concepto: 'Crédito pendiente de clientes', [monto()]: SubliNegocioCore.calcularCreditoPendiente(clientes, SubliNegocioCore.ventasParaCobros(ventas, ventasCreditoPendiente, creditosPendientesConfirmados), creditosPendientesConfirmados) },
                 { Concepto: 'Anticipos pendientes de aplicar o devolver', [monto()]: redondear(totalAnticiposPendientes()) },
                 { Concepto: 'Préstamos pendientes de regresar', [monto()]: redondear(prestamos.filter(p => p && p.estado !== 'anulado' && p.estado !== 'pagado').reduce((t, p) => t + Math.max(0, numeroFinito(p.saldoPendiente)), 0)) },
                 { Concepto: 'Fondo acumulado: productos', [monto()]: redondear(fnd.costoProducto) },
@@ -7154,12 +7278,12 @@
                 'Fecha y hora': v.fecha || '', 'ID venta': String(v.id || ''), 'Cliente': String(v.clienteNombre || 'C/F').toUpperCase(),
                 'NIT': v.clienteNit || 'C/F', 'Tipo de cobro': v.tipoCobro || 'contado', 'Método inicial': v.metodoPagoInicial || 'efectivo',
                 'Estado': numeroFinito(v.saldoPendiente) > 0 ? 'CRÉDITO PENDIENTE' : 'PAGADA', 'Detalle': String(v.resumenItems || '').toUpperCase(),
-                [`Total venta (${moneda})`]: redondear(v.ingresoTotal), [`Dinero pagado (${moneda})`]: redondear(v.montoPagadoDinero ?? v.ingresoTotal),
+                [`Total venta (${moneda})`]: redondear(v.ingresoTotal), [`Dinero pagado (${moneda})`]: SubliNegocioCore.cobroHistorico(v).dinero,
                 [`Anticipo aplicado (${moneda})`]: redondear(v.anticipoAplicado), [`Saldo por cobrar (${moneda})`]: redondear(v.saldoPendiente),
                 [`Costo materiales (${moneda})`]: redondear(v.costosProductos), [`${nombreProduccion} (${moneda})`]: redondear(v.costoTinta),
                 [`${nombreManoObra} (${moneda})`]: redondear(v.costoManoObra), [`Envío (${moneda})`]: redondear(v.costoEnvio),
                 'SAT %': v.factura ? numeroFinito(v.porcentajeSAT, 5) : 0, [`SAT retenido (${moneda})`]: redondear(v.impuestoSAT),
-                [`Ganancia neta (${moneda})`]: redondear(v.ganancia)
+                [`Ganancia neta (${moneda})`]: redondear(v.ganancia ?? v.gananciaNeta)
             })));
 
             agregarHoja('Ingresos', historialIngresos.filter(i => !i.anulada).flatMap(i => (i.items || []).map(item => ({
@@ -7306,7 +7430,7 @@
                     let llave = getMesAnioFromDate(v.fecha, v.timestamp, v);
                     if(!llave) return;
                     if(!agrupado[llave]) agrupado[llave] = { id: llave, mesTexto: formatearMesAnio(llave), totalVendido: 0, ganancia: 0, items: 0, costosMateriales: 0, gastosOperativos: 0, impuestos: 0 };
-                    agrupado[llave] = aplicarVentaAResumen(agrupado[llave], v);
+                    agrupado[llave] = aplicarVentaAResumen(agrupado[llave], {...v,ganancia:v.ganancia ?? v.gananciaNeta});
                 });
                 dataToUse = Object.values(agrupado).sort((a,b) => b.id.localeCompare(a.id));
             }
@@ -7350,7 +7474,7 @@
                         <div style="display:flex; justify-content:space-between; margin-bottom: 4px; color: var(--primary-red);"><span>(-) COSTO DE MATERIALES:</span> <span>${monedaResumen}${numeroFinito(data.costosMateriales).toFixed(2)}</span></div>
                         <div style="display:flex; justify-content:space-between; margin-bottom: 4px; color: var(--primary-red);"><span>(-) GASTOS (${nombreProduccionResumen}/${nombreManoObraResumen}/ENVÍO):</span> <span>${monedaResumen}${numeroFinito(data.gastosOperativos).toFixed(2)}</span></div>
                         <div style="display:flex; justify-content:space-between; margin-bottom: 4px; color: var(--primary-red);"><span>(-) IMPUESTOS (SAT):</span> <span>${monedaResumen}${numeroFinito(data.impuestos).toFixed(2)}</span></div>
-                        <div style="display:flex; justify-content:space-between; color: var(--primary-green); font-weight: bold; font-size: 15px; margin-top: 8px; border-top: 1px solid var(--border-color); padding-top: 8px;"><span>GANANCIA LIBRE REAL:</span> <span>${monedaResumen}${numeroFinito(data.ganancia).toFixed(2)}</span></div>
+                        <div style="display:flex; justify-content:space-between; color: var(--primary-green); font-weight: bold; font-size: 15px; margin-top: 8px; border-top: 1px solid var(--border-color); padding-top: 8px;"><span>UTILIDAD DE LAS VENTAS:</span> <span>${monedaResumen}${numeroFinito(data.ganancia).toFixed(2)}</span></div>
                     </div>
                 </div>`;
             });
@@ -7410,7 +7534,7 @@
             if(!appPrincipal || appPrincipal.style.display === 'none') return;
             window.subliMarcar?.('render_inicio');
 
-            let valorInventario = inventario.reduce((sum, p) => sum + (p.isService ? 0 : (Math.max(0, numeroFinito(p.stock)) * Math.max(0, numeroFinito(p.costo)))), 0);
+            const valorInventario = SubliNegocioCore.valorInventarioActual(inventario);
             const simboloMoneda = configuracionNegocio.moneda || 'Q';
             document.getElementById('dash-valor-inv').innerText = simboloMoneda + ' ' + valorInventario.toFixed(2);
             document.getElementById('dash-costo-producto').innerText = simboloMoneda + ' ' + numeroFinito(fondos.costoProducto).toFixed(2);
@@ -7448,7 +7572,7 @@
         }
 
         // --- INTEGRACIÓN: CÓDIGO DE AUTO-ACTUALIZACIÓN VÍA VERSION.JSON ---
-        const APP_VERSION = "1.4.4";
+        const APP_VERSION = "1.5.0";
 
         function esVersionMasNueva(versionRemota, versionActual) {
             const remota = String(versionRemota).split('.').map(parte => Number(parte) || 0);
@@ -7472,6 +7596,19 @@
             boton.addEventListener('click', () => forzarActualizacionApp(version).catch(error => alert('No se pudo actualizar. Tu información se conserva. ' + error.message)));
             aviso.append(texto, boton);
             document.getElementById('main-app').prepend(aviso);
+        }
+
+        function volverVersionAnterior() {
+            if(currentUserData?.rol !== 'dueno' || !cuentaPropietarioAutorizada()) return false;
+            if(isProcessingTransaction || carritoVentas.length || carritoIngresos.length || carritoCotizacion.length
+                || ventaEnEdicion || ingresoEnEdicion || cotizacionBorradorOrigenId || window.listarGuardadosPendientesSubli?.().length) {
+                alert('Termina primero las operaciones y los carritos pendientes. No se cambió la versión.');
+                return false;
+            }
+            if(!navigator.onLine) { alert('Conéctate para abrir la versión anterior.'); return false; }
+            if(!confirm('¿Abrir la versión 1.4.4 con tus datos actuales? Los cambios sin guardar de formularios se perderán.')) return false;
+            window.location.assign('./restaurar-1.4.4.html');
+            return true;
         }
 
         async function forzarActualizacionApp(versionObjetivo) {

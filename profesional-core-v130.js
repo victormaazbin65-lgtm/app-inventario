@@ -44,22 +44,28 @@
     }
 
     const ACCIONES = Object.freeze([
-        { id:'venta', titulo:'Registrar venta', descripcion:'Crear una venta de contado, crédito o con anticipo.', palabras:'vender venta cobrar cliente', pestana:'ventas', roles:['dueno','empleado'] },
-        { id:'cotizacion', titulo:'Crear cotización', descripcion:'Preparar un precio sin afectar inventario ni caja.', palabras:'cotizar presupuesto precio', pestana:'cotizacion', roles:['dueno','empleado'] },
-        { id:'ingreso', titulo:'Ingresar producto', descripcion:'Aumentar existencias o crear un producto.', palabras:'comprar ingresar entrada inventario proveedor', pestana:'ingreso', roles:['dueno','empleado'] },
-        { id:'inventario', titulo:'Buscar inventario', descripcion:'Consultar existencias, códigos y productos.', palabras:'stock existencia producto codigo buscar', pestana:'inventario', roles:['dueno','empleado'] },
-        { id:'surtir', titulo:'Ver por surtir', descripcion:'Revisar agotados y compras por proveedor.', palabras:'surtir proveedor distribuidor comprar agotado', pestana:'alertas', roles:['dueno','empleado'] },
+        { id:'venta', focusId:'panel-ventas-1', titulo:'Registrar venta', descripcion:'Crear una venta de contado, crédito o con anticipo.', palabras:'vender venta cobrar cliente', pestana:'ventas', roles:['dueno','empleado'] },
+        { id:'cotizacion', focusId:'panel-cotizacion-1', titulo:'Crear cotización', descripcion:'Preparar un precio sin afectar inventario ni caja.', palabras:'cotizar presupuesto precio', pestana:'cotizacion', roles:['dueno','empleado'] },
+        { id:'ingreso', focusId:'panel-ingreso-1', titulo:'Ingresar producto', descripcion:'Aumentar existencias o crear un producto.', palabras:'comprar ingresar entrada inventario proveedor', pestana:'ingreso', roles:['dueno','empleado'] },
+        { id:'inventario', focusId:'panel-inventario-1', titulo:'Buscar inventario', descripcion:'Consultar existencias, códigos y productos.', palabras:'stock existencia producto codigo buscar', pestana:'inventario', roles:['dueno','empleado'] },
+        { id:'surtir', focusId:'panel-alertas-1', titulo:'Ver por surtir', descripcion:'Revisar agotados y compras por proveedor.', palabras:'surtir proveedor distribuidor comprar agotado', pestana:'alertas', roles:['dueno','empleado'] },
         { id:'clientes', titulo:'Ver clientes', descripcion:'Abrir fichas, créditos, anticipos e historial.', palabras:'cliente crm credito anticipo historial', pestana:'opciones', accionSecundaria:'clientes', roles:['dueno','empleado'] },
-        { id:'caja', titulo:'Abrir Finanzas / Caja', descripcion:'Revisar efectivo, banco, retiros, anticipos y préstamos.', palabras:'caja banco efectivo finanzas fondos dinero', pestana:'caja', requiereFinanzas:true, roles:['dueno','empleado'] },
-        { id:'prestamo', titulo:'Registrar o devolver préstamo', descripcion:'Administrar dinero prestado que regresará.', palabras:'prestamo prestar devolver abono', pestana:'caja', requiereFinanzas:true, roles:['dueno','empleado'] },
+        { id:'caja', focusId:'panel-caja-1', titulo:'Abrir Finanzas / Caja', descripcion:'Revisar efectivo, banco, retiros, anticipos y préstamos.', palabras:'caja banco efectivo finanzas fondos dinero', pestana:'caja', requiereFinanzas:true, roles:['dueno','empleado'] },
+        { id:'prestamo', focusId:'caja-prestamo', titulo:'Registrar o devolver préstamo', descripcion:'Administrar dinero prestado que regresará.', palabras:'prestamo prestar devolver abono', pestana:'caja', requiereFinanzas:true, roles:['dueno','empleado'] },
         { id:'cobros', titulo:'Agenda de cobros', descripcion:'Ver créditos y préstamos pendientes.', palabras:'cobrar cuentas por cobrar vencido deuda', pestana:'inicio', focusId:'v130-agenda-cobros', requiereFinanzas:true, roles:['dueno','empleado'] },
         { id:'orden', titulo:'Generar orden de compra', descripcion:'Preparar una compra desde Por Surtir.', palabras:'orden compra proveedor surtir pedido', pestana:'alertas', focusId:'v130-orden-compra', roles:['dueno','empleado'] },
         { id:'cierre', titulo:'Cierre diario', descripcion:'Comparar caja/banco esperados contra el conteo real.', palabras:'cierre diario cuadrar caja conteo', pestana:'inicio', focusId:'v130-cierre-diario', requiereDueno:true, roles:['dueno'] },
         { id:'etiquetas', titulo:'Imprimir etiqueta de inventario', descripcion:'Crear una etiqueta con código de barras.', palabras:'etiqueta barcode codigo barras imprimir qr', pestana:'inventario', focusId:'v130-etiquetas', roles:['dueno','empleado'] },
         { id:'temas', titulo:'Cambiar tema', descripcion:'Elegir apariencia Profesional/Clásico y colores.', palabras:'tema color oscuro claro apariencia interfaz', pestana:'opciones', focusId:'ajuste-interfaz', roles:['dueno','empleado'] },
-        { id:'respaldo', titulo:'Crear respaldo', descripcion:'Abrir copia de seguridad y restauración.', palabras:'backup respaldo copia restaurar seguridad', pestana:'opciones', focusText:'respaldo', requiereDueno:true, roles:['dueno'] },
+        { id:'respaldo', titulo:'Crear respaldo', descripcion:'Abrir copia de seguridad y restauración.', palabras:'backup respaldo copia restaurar seguridad', pestana:'opciones', focusId:'ajuste-respaldo', requiereDueno:true, roles:['dueno'] },
         { id:'diagnostico', titulo:'Diagnóstico del sistema', descripcion:'Comprobar módulos, conexión y errores recientes.', palabras:'diagnostico error sistema revisar salud tecnica', pestana:'opciones', focusId:'v128-diagnostico', roles:['dueno','empleado'] },
-        { id:'disenos', titulo:'Buscar diseños', descripcion:'Localizar archivos de diseño por palabras.', palabras:'diseno archivo corel buscar carpeta', pestana:'disenos', roles:['dueno','empleado'] }
+        { id:'personalizar', titulo:'Personalizar resumen', descripcion:'Elegir indicadores y secciones en Opciones.', palabras:'pantallas resumen ordenar mostrar ocultar', pestana:'opciones', focusId:'ajuste-pantallas', roles:['dueno'] },
+        { id:'anterior', titulo:'Volver a la versión anterior', descripcion:'Abrir el restaurador del programa con los datos actuales.', palabras:'restaurar version anterior actualizar', pestana:'opciones', focusId:'ajuste-version', roles:['dueno'] },
+        { id:'periodo', titulo:'Ventas y utilidad por período', descripcion:'Consultar día, mes o fechas específicas.', palabras:'resumen financiero mes ventas utilidad', pestana:'inicio', focusId:'v126-resumen-financiero', roles:['dueno'] },
+        { id:'historial', titulo:'Historial de ventas', descripcion:'Buscar por cliente, referencia o artículo.', palabras:'venta anterior historial cliente', pestana:'ventas', focusId:'panel-ventas-4', roles:['dueno','empleado'] },
+        { id:'devolucion', titulo:'Registrar devolución', descripcion:'Revisar el producto y el reembolso.', palabras:'reembolsar devolver producto', pestana:'caja', focusId:'caja-devolucion', roles:['dueno'] },
+        { id:'entregas', titulo:'Entregas de hoy', descripcion:'Ver pedidos y fechas de entrega.', palabras:'agenda entregas pedidos', pestana:'ventas', focusId:'panel-entregas', roles:['dueno','empleado'] },
+        { id:'disenos', focusId:'panel-buscador-1', titulo:'Buscar diseños', descripcion:'Localizar archivos de diseño por palabras.', palabras:'diseno archivo corel buscar carpeta', pestana:'disenos', roles:['dueno','empleado'] }
     ]);
 
     function buscarAcciones(consulta, opciones = {}) {
@@ -101,6 +107,7 @@
     }
 
     function ventasParaCobros(ventas, pendientes, confirmados = false) {
+        if(global.SubliNegocioCore?.ventasParaCobros) return global.SubliNegocioCore.ventasParaCobros(ventas, pendientes, confirmados);
         if(confirmados && Array.isArray(pendientes)) return pendientes;
         const porId = new Map(), sinId = [];
         // Los cambios de las ventas recientes prevalecen sobre una lista local
@@ -154,11 +161,10 @@
             const valor = Math.max(0, stock) * Math.max(0, numero(p.costo));
             if(Number.isFinite(valor)) valorInventarioCent += centavos(valor);
         }
-        const finHoy = new Date(hoy);
-        finHoy.setDate(finHoy.getDate() + 1);
+        const finHoy = hoy + MS_DIA;
         let ventasHoyCent = 0, utilidadHoyCent = 0;
         for(const v of ventas) {
-            if(!v || v.anulada || numero(v.timestamp) < hoy || numero(v.timestamp) >= finHoy.getTime()) continue;
+            if(!v || v.anulada || numero(v.timestamp) < hoy || numero(v.timestamp) >= finHoy) continue;
             ventasHoyCent += centavos(v.ingresoTotal);
             utilidadHoyCent += centavos(v.ganancia ?? v.gananciaNeta);
         }

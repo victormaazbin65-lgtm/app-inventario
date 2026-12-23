@@ -1,5 +1,5 @@
-const RELEASE = '1.4.4';
-const CACHE_NAME = 'sublicosturas-v1.4.4-historial-ventas';
+const RELEASE = '1.5.0';
+const CACHE_NAME = 'sublicosturas-v1.5.0-finanzas';
 const ASSET_BASE = `./assets/${RELEASE}/`;
 const APP_SHELL = [
   './index.html',

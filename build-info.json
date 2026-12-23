@@ -1,9 +1,11 @@
 {
-  "build": "1.4.4",
-  "basePublica": "1.4.4",
+  "build": "1.5.0",
+  "basePublica": "1.5.0",
   "canal": "produccion",
-  "fecha": "2026-11-21",
-  "descripcion": "Ventas por cliente, recepciones por distribuidor, entregas y correcciones de cobros y costos.",
-  "revision": "taller-20261121",
-  "fechaRevision": "2026-11-21"
+  "fecha": "2026-12-22",
+  "descripcion": "Finanzas primero, resumen configurable, accesos rápidos y recuperación de la versión anterior.",
+  "revision": "resumen-20261222",
+  "fechaRevision": "2026-12-22",
+  "anterior": "1.4.4",
+  "sha256Restaurador": "f76f1cc20673a79909e616106a907f79f60d677cc91a44123b8d66972a2f66ab"
 }

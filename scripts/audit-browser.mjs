@@ -121,6 +121,95 @@ async function escenario(viewport,nombre,accion,{acceso=true,zona='America/Guate
 }
 try {
 for(const viewport of [{width:1365,height:900},{width:393,height:852}]) {
+ await escenario(viewport,'Finanzas primero, preferencias del dueño y acceso a paneles ocultos', async (page, avisos) => {
+  await page.waitForSelector('#sec-inicio.resumen-listo');
+  const estado = () => page.evaluate(() => ({
+   primero:document.querySelector('#sec-inicio').firstElementChild.id,
+   abierto:document.querySelector('#panel-inicio-1').open,
+   indicadores:[...document.querySelectorAll('#sec-inicio .dash-card')].filter(c=>c.offsetWidth).length,
+   ancho:document.documentElement.scrollWidth<=innerWidth+1
+  }));
+  assert.deepEqual(await estado(),{primero:'panel-inicio-1',abierto:true,indicadores:6,ancho:true});
+  await page.locator('#resumen-mas').click();
+  assert.equal((await estado()).indicadores,10);
+  await page.locator('#resumen-mas').click();
+  assert.equal((await estado()).indicadores,6);
+  await page.locator('#personalizar-inicio').click();
+  assert.equal(await page.locator('#sec-ajustes').isVisible(),false);
+  await page.locator('#pass-input').fill('1234');await page.locator('#pass-input').press('Enter');
+  const sat = page.locator('[data-ver="indicador-dash-fondo-impuestos"]');
+  await sat.waitFor({state:'visible'});
+  assert.equal(await page.locator('[data-ver="panel-inicio-1"]').isDisabled(),true);
+  await sat.check();
+  await page.locator('[data-ver="v130-agenda-cobros"]').check();
+  await page.locator('#ver-mi-resumen').click();
+  assert.equal((await estado()).indicadores,7);
+  assert.equal(await page.locator('#v130-agenda-cobros').isVisible(),true);
+  assert.equal(await page.locator('#dash-fondo-impuestos').isVisible(),true);
+  await page.reload();await listo(page);await login(page);
+  await page.waitForSelector('#sec-inicio.resumen-listo');
+  assert.equal((await estado()).indicadores,7);
+  await page.locator('.tareas-inicio button').first().click();
+  assert.equal(await page.locator('#venta-nombre').isVisible(),true);
+  await page.locator('.v130-command-trigger').click();
+  await page.locator('#v130-command-input').fill('cierre diario');
+  await page.locator('[data-accion="cierre"]').click();
+  assert.equal(await page.locator('#v130-cierre-efectivo').isVisible(),true);
+  await page.locator('#tab-inventario').click();
+  assert.equal(await page.locator('#buscador-inv').isVisible(),true);
+  await page.locator('.v130-command-trigger').click();
+  await page.locator('#v130-command-input').fill('personalizar resumen');
+  await page.locator('[data-accion="personalizar"]').click();
+  await page.locator('#pass-input').fill('1234');await page.locator('#pass-input').press('Enter');
+  await page.locator('#vista-completa').click();
+  assert.equal(await sat.isChecked(),true);
+  await page.locator('#vista-sencilla').click();
+  assert.equal(await sat.isChecked(),false);
+  await page.locator('#ver-mi-resumen').click();
+  assert.equal((await estado()).indicadores,6);
+  assert.equal(await cuenta(page,'ventas'),0);
+  assert.deepEqual(avisos,[]);
+ });
+ await escenario(viewport,'Un rango inválido limpia saldos y no se confunde con una consulta correcta',async page=>{
+  await page.waitForSelector('#sec-inicio.resumen-listo');
+  await page.locator('#v126-resumen-financiero summary').click();
+  await page.locator('#v126-resumen-modo').selectOption('rango');
+  await page.locator('#v126-resumen-hasta').fill('2026-01-02');
+  await page.locator('#v126-resumen-desde').fill('2026-01-01');
+  await page.locator('#v140-confirmar-periodo').click();
+  await page.waitForFunction(()=>document.getElementById('v126-resumen-nota').textContent.includes('Corte del período'));
+  await page.locator('#v126-resumen-desde').fill('2026-01-03');
+  assert.equal(await page.locator('#v126-kpi-ventas').textContent(),'—');
+  assert.equal(await page.locator('#v140-flujo-caja').textContent(),'');
+  assert.equal(await page.locator('#v140-confirmar-periodo').isDisabled(),true);
+  await page.locator('#v126-resumen-hasta').fill('2026-01-03');
+  assert.equal(await page.locator('#v140-confirmar-periodo').isDisabled(),false);
+  assert.equal(await page.locator('#v126-kpi-ventas').textContent(),'Q 0.00');
+ });
+ await escenario(viewport,'Restaurador conserva la sesión protegida, bloquea carritos y permite regresar', async(page,avisos)=>{
+  await page.evaluate(()=>{carritoIngresos=[{nombre:'pendiente'}]});
+  assert.equal(await page.evaluate(()=>volverVersionAnterior()),false);
+  assert.match(avisos.at(-1),/pendientes/);
+  await page.evaluate(()=>{carritoIngresos=[];localStorage.setItem('control_prueba','conservar')});
+  await page.locator('#tab-ajustes').click();
+  await page.locator('#pass-input').fill('1234');await page.locator('#pass-input').press('Enter');
+  await page.locator('#ajuste-version summary').click();
+  await page.locator('#restaurar-programa').click();
+  await page.waitForURL('**/restaurar-1.4.4.html');
+  await listo(page);
+  assert.equal(await page.locator('#main-app').isVisible(),false);
+  assert.equal(await page.evaluate(()=>APP_VERSION),'1.4.4');
+  await login(page);await page.waitForSelector('#ajuste-pantallas',{state:'attached'});
+  assert.equal(await page.evaluate(()=>localStorage.getItem('control_prueba')),'conservar');
+  await page.locator('#volver-actual').click();
+  await page.waitForURL('**/index.html?v=actual');
+  await listo(page);await login(page);
+  await page.waitForSelector('#sec-inicio.resumen-listo');
+  assert.equal(await page.evaluate(()=>APP_VERSION),'1.5.0');
+  assert.equal(await page.evaluate(()=>localStorage.getItem('control_prueba')),'conservar');
+  assert.equal(await page.evaluate(()=>inventario.find(p=>p.id==='p1').stock),10);
+ });
+
 
  
  await escenario(viewport,'taller: la imagen de cotización cuadra por línea y los ingresos incompletos se conservan',async(page,avisos)=>{

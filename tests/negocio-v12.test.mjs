@@ -198,10 +198,10 @@ test('las fichas de clientes validan identidad y límite de crédito', () => {
 
 test('la interfaz integra clientes en configuración y caja en el panel financiero', () => {
   ['ajuste-clientes', 'clientes-config-slot', 'sec-clientes', 'sec-caja', 'config-porcentaje-sat', 'config-margen-objetivo', 'config-unidad-nombre', 'archivo-restauracion'].forEach(id => assert.match(html, new RegExp(`id="${id}"`)));
-  assert.match(html, /class="quick-finance-actions"[\s\S]*?cambiarPestaña\('caja'\)/);
+  assert.match(html, /class="quick-finance-actions"[\s\S]*?abrirTareaSubli\('caja', 'panel-caja-1'\)/);
   assert.match(html, /accederAjustesProtegidos\('clientes', 'creditos'\)/);
   assert.doesNotMatch(html, /id="tab-(?:clientes|caja)"/);
-  const posiciones = ['negocio-core.js', 'gestion-negocio.js', 'finanzas-negocio.js', 'respaldo-negocio.js'].map(archivo => html.indexOf(`src="./assets/1.4.4/${archivo}"`));
+  const posiciones = ['negocio-core.js', 'gestion-negocio.js', 'finanzas-negocio.js', 'respaldo-negocio.js'].map(archivo => html.indexOf(`src="./assets/1.5.0/${archivo}"`));
   assert.ok(posiciones.every(posicion => posicion > 0));
   assert.deepEqual([...posiciones].sort((a, b) => a - b), posiciones);
   assert.match(html, /cargarCotizacionEnFormularioVenta/);
@@ -268,9 +268,9 @@ test('reglas, PWA y versión 1.2.5 quedan coordinadas', () => {
   assert.doesNotMatch(reglas, /!proteccionActivada\(\)/);
   assert.doesNotMatch(reglas, /activacionPropiaValida/);
   assert.deepEqual(JSON.parse(leer('firebase.json')), { firestore: { rules: 'firestore.rules' } });
-  assert.deepEqual(JSON.parse(leer('version.json')), { version: '1.4.4' });
-  assert.equal(JSON.parse(leer('package.json')).version, '1.4.4');
-  assert.match(leer('sw.js'), /sublicosturas-v1\.4\.4/);
+  assert.deepEqual(JSON.parse(leer('version.json')), { version: '1.5.0' });
+  assert.equal(JSON.parse(leer('package.json')).version, '1.5.0');
+  assert.match(leer('sw.js'), /sublicosturas-v1\.5\.0/);
   ['negocio-core.js', 'gestion-negocio.js', 'finanzas-negocio.js', 'respaldo-negocio.js'].forEach(archivo => assert.match(leer('sw.js'), new RegExp(archivo.replace('.', '\\.'))));
 });
 

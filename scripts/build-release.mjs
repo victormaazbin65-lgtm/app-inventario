@@ -1,3 +1,4 @@
+import {prepararRestaurador} from "./restaurador.mjs";
 import {fileURLToPath} from 'node:url';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -19,6 +20,7 @@ if(publicVersion !== version || info.build !== version || info.basePublica !== v
 for(const match of html.matchAll(/(?:src=["']|import\(["'])(\.\/assets\/([^/]+)\/[^"']+)/g)) {
     if(match[2] !== version) throw Error(`La app apunta a un módulo de otra versión: ${match[1]}`);
 }
+prepararRestaurador(root,info,html);
 const folder = path.join(root, 'assets', version);
 fs.mkdirSync(folder, { recursive:true });
 const files = fs.readdirSync(root).filter(n => n.endsWith('.js') && n !== 'sw.js').sort();
