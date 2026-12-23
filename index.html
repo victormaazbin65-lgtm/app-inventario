@@ -11,7 +11,7 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
-    <script src="./assets/1.5.0/visual-preferences.js"></script>
+    <script src="./assets/1.6.0/visual-preferences.js"></script>
 <style>
         body.v126-ocultar-finanzas .cost-text,
         body.v126-ocultar-finanzas .profit-text,
@@ -708,6 +708,173 @@
             #main-app :is(details[id],.subli-panel) {scroll-margin-top:112px}
         }
         @media(max-width:350px){#panel-inicio-1 .dash-grid{grid-template-columns:1fr}}
+        /* Presentación compartida. Usa la paleta elegida y respeta la visibilidad por permisos. */
+        :root {
+            --acento-subli:#2063ca;
+            --accion-subli:linear-gradient(112deg,#1556ca,#3048ba);
+            --tinte-subli:color-mix(in srgb,var(--primary-blue) 8%,var(--card-bg));
+            --sombra-subli:0 5px 20px -11px rgb(0 23 54 / 24%);
+        }
+        html[data-modelo-visual] body, body :is(button,select,input,textarea) {
+            font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+        }
+        html[data-modelo-visual] body::before {background:none}
+        #main-app {font-size:15px}
+        #main-app .tabs,.v130-commandbar,#main-app .card,#main-app .fold-card,#main-app .settings-section {box-shadow:var(--sombra-subli)}
+        #main-app .tabs .tab-btn {display:flex;align-items:center;gap:7px;line-height:1.3;letter-spacing:0;border:1px solid transparent}
+        #main-app .tabs .nav-icon {flex-shrink:0;line-height:0}
+        body:not(.layout-lateral) #main-app .tabs .tab-btn {justify-content:center;min-width:0;padding:10px 5px}
+        #main-app .tabs .tab-btn:not(.active) {color:var(--text-light)}
+        #main-app .tabs .tab-btn:not(.active):hover {color:var(--text-dark);background:var(--tinte-subli)}
+        #main-app .tabs .tab-btn.active,#main-app .tareas-inicio button:first-child,
+        #login-screen button.btn-main,#v140-confirmar-periodo,
+        #main-app button.btn-main:not(.btn-cancel,.btn-green,[style*="background"]):not(:disabled) {
+            background:var(--accion-subli);color:white;border-color:transparent;box-shadow:0 5px 12px -7px #1653bb;
+        }
+        #main-app :is(.btn-main,.tab-btn,.dash-btn,#v140-confirmar-periodo):enabled:hover,#login-screen .btn-main:hover {filter:brightness(1.09)}
+        #main-app button:enabled:active {transform:translateY(1px)}
+        #main-app #v130-commandbar {box-shadow:none;border:0;padding:0;background:none}
+        #main-app .v130-command-trigger {background:var(--card-bg);border-radius:13px;box-shadow:var(--sombra-subli)}
+        #main-app .v130-command-trigger>span:first-child {line-height:0;color:var(--primary-blue)}
+        #main-app .v130-command-trigger strong {margin-right:8px;font-size:14px}
+        #main-app .v130-command-trigger:hover {border-color:var(--primary-blue)}
+        #main-app .v130-commandbar #v128-ayuda-global {border-radius:12px}
+        #main-app #main-nombre-negocio {font-weight:780;letter-spacing:-.035em;overflow-wrap:anywhere}
+        #main-app #logo-upload-wrapper #logo-input {width:calc(100% - 55px)}
+        #main-app .section-title,#main-app .sub-title,.modal-card .section-title {
+            color:var(--text-dark);line-height:1.32;letter-spacing:-.025em;
+            border-bottom:0;padding:1px 0 1px 11px;border-left:4px solid var(--primary-blue);
+        }
+        :is(#panel-inventario-1,#panel-alertas-1)>.fold-card-content>.card>.section-title:first-child {display:none}
+        #main-app :is(.supply-provider-group,.supply-product,.visual-model-card:not(:has(input:checked))) {background:var(--input-bg)}
+        #main-app .supply-provider-head {background:var(--tinte-subli)}
+        #main-app .supply-metric {border-radius:13px;overflow-wrap:anywhere}
+        @media(min-width:821px) and (max-width:1140px) {
+            body.layout-lateral .supply-toolbar {grid-template-columns:repeat(2,minmax(0,1fr))}
+            body.layout-lateral .supply-toolbar .supply-export {width:100%;white-space:normal}
+        }
+        #main-app .sub-title {font-size:16px;border-left-width:3px}
+        #main-app .form-group>label {color:var(--text-dark);font-size:13px;font-weight:600;margin-bottom:6px}
+        #main-app :is(.fold-card,.settings-section)>summary {font-size:16px;color:var(--text-dark);font-weight:700;letter-spacing:-.015em}
+        #main-app :is(.fold-card,.settings-section)>summary::after {color:var(--primary-blue)}
+        #main-app :is(.fold-card,.settings-section)[open]>summary {background:var(--tinte-subli)}
+        #main-app :is(.fold-card,.settings-section)>summary:hover {color:var(--primary-blue)}
+        #main-app .fold-card>.fold-card-content>.card:only-child {box-shadow:none;border:0;padding:0;margin:0}
+        #main-app :is(.management-card,.cart-container,.financial-breakdown,.smart-card,.v130-kpi,.v130-command-item) {border-radius:14px}
+        #main-app .financial-row,#main-app .balance-value,.gastos-periodo dd {font-variant-numeric:tabular-nums}
+        #main-app .financial-row {gap:12px;padding-block:6px}
+        #main-app .item-row {padding-block:13px;line-height:1.45}
+        #main-app .item-title {color:var(--text-dark);letter-spacing:-.01em}
+        #main-app .item-details,#main-app .compact-note {line-height:1.5}
+        #main-app :is(input,textarea,select):not([type=checkbox],[type=radio],[type=file]):hover {border-color:var(--primary-blue)!important}
+        #main-app :is(input,textarea,select):focus-visible {outline:2px solid var(--primary-blue);outline-offset:1px}
+        #main-app :is(input[type=checkbox],input[type=radio]) {accent-color:var(--primary-blue)}
+        #main-app .btn-main,.modal-card button {letter-spacing:0;font-weight:650}
+        #main-app :is(table,th,td) {font-variant-numeric:tabular-nums}
+        #main-app th {background:var(--tinte-subli);color:var(--text-dark)}
+        #main-app tbody tr:hover {background:var(--tinte-subli)}
+        .modal-overlay,#v130-command-modal.open {backdrop-filter:blur(6px)}
+        body .modal-card,#login-screen .card {border-radius:21px;box-shadow:0 24px 70px -28px #02061780}
+        #login-screen {overflow-y:auto;justify-content:safe center!important;background:radial-gradient(ellipse at top left,#228cda29,transparent 54%),radial-gradient(ellipse at bottom right,#0bb8aa24,transparent 48%),var(--bg-color)!important}
+        #login-screen .card {border-top:4px solid var(--primary-blue);margin-block:auto}
+        #login-screen #login-nombre-negocio {color:var(--text-dark)!important;letter-spacing:-.04em}
+        #login-screen #login-nombre-negocio::before {
+            content:"";display:block;margin:0 auto 18px;width:48px;height:44px;border-radius:14px 6px;
+            background:linear-gradient(145deg,#2dd4bf 0 29%,transparent 30% 36%,#2080db 37% 63%,transparent 64% 70%,#5449ce 71%);
+        }
+        /* Los resultados corresponden a las fechas. Los fondos conservan su saldo actual. */
+        #main-app #panel-inicio-1>summary {font-size:clamp(18px,2.1vw,22px);padding:12px 18px}
+        #v126-resumen-financiero {scroll-margin-top:125px}
+        .control-periodo {display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+        .control-periodo label {display:block;margin:0;font-size:12px;font-weight:600;color:var(--text-light);min-width:0;flex:0 1 195px}
+        .control-periodo label:first-child {flex-basis:132px}
+        #main-app .control-periodo :is(select,input) {min-width:0;width:100%;margin:4px 0 0;height:43px;min-height:43px;padding:8px 10px;font-size:14px;box-sizing:border-box}
+        #v140-confirmar-periodo {cursor:pointer;font-size:13px;font-weight:650;border:1px solid;border-radius:11px;min-height:43px;padding:9px 15px}
+        #v140-confirmar-periodo:disabled {cursor:default;opacity:.65}
+        #v126-resumen-nota {display:flex;align-items:baseline;gap:8px;color:var(--text-light);font-size:12px;line-height:1.45;margin:11px 1px}
+        #v126-resumen-nota::before {content:"";flex:0 0 8px;height:8px;background:#e69016;border-radius:50%}
+        #v126-resumen-nota[data-estado="confirmado"]::before {background:#10b981}
+        #v126-resumen-nota[data-estado="invalido"]::before {background:#f43f5e}
+        #inicio-resultados .v126-resumen-grid {grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 6px}
+        #inicio-resultados .v126-kpi {
+            --rubro:#367bea;position:relative;display:flex;flex-direction:column;justify-content:center;overflow:hidden;
+            background:var(--input-bg);background:color-mix(in srgb,var(--rubro) 5%,var(--card-bg));
+            padding:16px 19px;min-width:0;overflow-wrap:anywhere;border-radius:15px;
+        }
+        #inicio-resultados .v126-kpi:nth-child(3) {--rubro:#12ae9a}
+        #inicio-resultados .v126-kpi:nth-child(4) {--rubro:#886de8}
+        #inicio-resultados .v126-kpi:nth-child(5) {--rubro:#e48d30}
+        #inicio-resultados .v126-kpi:nth-child(6) {--rubro:#d4648c}
+        #inicio-resultados .v126-kpi small {font-size:14px;font-weight:600;line-height:1.3;color:var(--text-dark)}
+        #inicio-resultados .v126-kpi:not(.resultado-neto) small::before {
+            content:"";display:inline-block;width:8px;height:8px;border-radius:3px;vertical-align:2px;background:var(--rubro);margin-right:7px;
+        }
+        #inicio-resultados .v126-kpi strong {font-size:clamp(23px,2.1vw,32px);line-height:1.15;font-variant-numeric:tabular-nums;letter-spacing:-.035em}
+        #inicio-resultados .resultado-neto {
+            --anillos:radial-gradient(circle at calc(100% - 18px) 28px,transparent 0 72px,#ffffff0a 73px 93px,#ffffff08 94px 116px,#ffffff06 117px 138px,transparent 139px);
+            color:white;border-color:transparent;background:var(--anillos),linear-gradient(120deg,#054766,#00675d);
+        }
+        #inicio-resultados .resultado-neto.perdida {background:var(--anillos),linear-gradient(120deg,#761841,#ad313d)}
+        #inicio-resultados .resultado-neto :is(strong,small) {color:white}
+        #resultado-margen {font-size:12px;line-height:1.3;font-weight:550}
+        #resultado-margen:not(:empty) {margin-top:5px}
+        #detalle-resultado {font-size:13px;border-bottom:1px solid var(--border-color);margin-bottom:17px}
+        #detalle-resultado summary {padding:10px 0 15px;cursor:pointer;color:var(--primary-blue);font-weight:650}
+        .gastos-periodo {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 12px}
+        .gastos-periodo>div {background:var(--tinte-subli);padding:12px;overflow-wrap:anywhere;border-radius:10px}
+        .gastos-periodo dd {font-weight:700;margin:4px 0 0;font-size:16px}
+        #marco-grafica {position:relative;height:245px;margin-bottom:14px}
+        #panel-inicio-1 .cabecera-finanzas h3 {color:var(--text-dark);font-size:17px;letter-spacing:-.02em;margin:0 0 3px}
+        #panel-inicio-1 .cabecera-finanzas small {font-size:12px}
+        #panel-inicio-1 .dash-card:not(.bg-dark) {background:var(--input-bg);color:var(--text-dark);border:1px solid var(--border-color)}
+        #panel-inicio-1 .dash-card:not(.bg-dark) .dash-title {opacity:1;color:var(--text-light)}
+        #panel-inicio-1 .dash-card:not(.bg-dark) .dash-value {color:var(--text-dark)}
+        #panel-inicio-1 .dash-card::after {content:none}
+        #panel-inicio-1 .dash-card .dash-value {font-size:clamp(18px,1.7vw,23px);font-weight:750}
+        #panel-inicio-1 .dash-card .dash-btn,#panel-inicio-1 .retiro-breve summary {
+            background:var(--card-bg);border:1px solid var(--border-color);color:var(--primary-blue);font-weight:650;
+            min-height:36px;padding:7px 10px;line-height:1.25;white-space:normal;
+        }
+        #panel-inicio-1 .dash-card .dash-btn:hover,#panel-inicio-1 .retiro-breve summary:hover {border-color:var(--primary-blue)}
+        @media(min-width:1180px) {
+            body:not(.menu-expandido) #panel-inicio-1 .dash-grid {grid-template-columns:repeat(5,minmax(0,1fr))}
+        }
+        @media(min-width:701px) and (max-width:1060px) {
+            body:not(.layout-lateral) #main-app .tabs .tab-btn {flex-direction:column;font-size:12px;gap:3px}
+        }
+        @media(max-width:700px) {
+            #main-app .tabs .tab-btn, body:not(.layout-lateral) #main-app .tabs .tab-btn {padding:4px 0;gap:3px;letter-spacing:-.02em;font-size:clamp(9.5px,2.8vw,12px)}
+            #main-app .nav-icon svg {width:18px;height:18px}
+            #main-app .fold-card>.fold-card-content {padding:14px}
+            #main-app #panel-inicio-1>.fold-card-content {padding:10px}
+            #main-app #panel-inicio-1>summary {padding:10px 12px}
+            #main-app #v130-sync {font-size:10px}
+            #main-app .section-title {font-size:17px}
+            .control-periodo {display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:8px}
+            .control-periodo:has(#v126-resumen-modo option[value="rango"]:checked) {grid-template-columns:repeat(2,minmax(0,1fr))}
+            .control-periodo:has(#v126-resumen-modo option[value="rango"]:checked) label:first-child {grid-column:1/-1}
+            #v140-confirmar-periodo {grid-column:1/-1;min-height:39px}
+            #inicio-resultados .v126-resumen-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+            #inicio-resultados .v126-kpi {padding:12px;min-height:77px;border-radius:12px}
+            #inicio-resultados .v126-kpi small {font-size:12px}
+            #inicio-resultados .v126-kpi strong {font-size:clamp(17px,5vw,23px)}
+            #inicio-resultados .v126-kpi:not(.resultado-neto) small::before {width:6px;height:6px;margin-right:4px}
+            .gastos-periodo {grid-template-columns:1fr}
+            .gastos-periodo>div {display:flex;align-items:center;justify-content:space-between;gap:10px}
+            .gastos-periodo dd {margin:0}
+            #panel-inicio-1 .cabecera-finanzas button {min-height:36px}
+            #panel-inicio-1 .dash-card .dash-value {font-size:clamp(15px,4.25vw,20px)}
+            #panel-inicio-1 .dash-card .dash-btn,#panel-inicio-1 .retiro-breve summary {min-height:40px}
+        }
+        @media(max-width:365px) {
+            #inicio-resultados .v126-kpi {padding:9px}
+            #main-app .control-periodo :is(input,select) {font-size:13px;padding:6px}
+            #main-app .v130-command-trigger strong {font-size:13px}
+        }
+        html[data-tema-visual="contraste"] #main-app :is(.dash-card,.v126-kpi) {border:2px solid currentColor}
+        @media(prefers-reduced-motion:reduce) {
+            #main-app :is(.tab-btn,.btn-main,.item-row,.dash-card) {transition:none!important;transform:none!important}
+        }
     </style>
 <style>#dialogo-entrega{background:var(--card-bg);color:var(--text-dark);border:1px solid var(--border-color);border-radius:12px;width:min(90vw,470px);max-height:85vh}#dialogo-entrega::backdrop{background:#0008}#form-entrega{display:grid;gap:12px}#form-entrega label,#recepcion-orden label{display:grid;gap:4px}#recepcion-orden summary{cursor:pointer}#orden-recepcion-lineas article,#entregas-lista article{padding:12px 0;border-bottom:1px solid var(--border-color)}.flujo-campos{margin:0;padding:0;border:0;min-width:0}.flujo-separador{border:0;border-top:1px solid var(--border-color);margin:22px 0}.flujo-acciones{display:flex;gap:8px;flex-wrap:wrap}.flujo-campos:disabled{opacity:.72}#anticipo-conversion:not([hidden]){padding:12px;border:1px solid var(--border-color);border-radius:8px;margin-bottom:12px}#estado-guardado-venta:empty,#consulta-huellas:empty{display:none}</style></head>
 <body>
@@ -720,15 +887,15 @@
             <h2 id="login-nombre-negocio" style="color: var(--primary-blue); margin-top: 0; font-size: 26px;">SubliCosturas</h2>
             <div id="auth-login-panel" class="auth-panel" style="display:none;">
                 <p style="color:var(--text-light); font-size:13px;">Primero identifica este dispositivo con la cuenta del Dueño.</p>
-                <input type="email" id="auth-login-email" autocomplete="username" placeholder="Correo del Dueño">
-                <input type="password" id="auth-login-password" autocomplete="current-password" placeholder="Contraseña" onkeydown="if(event.key === 'Enter') iniciarSesionPropietario()">
+                <input type="email" aria-label="Correo del dueño" id="auth-login-email" autocomplete="username" placeholder="Correo del Dueño">
+                <input type="password" id="auth-login-password" aria-label="Contraseña" autocomplete="current-password" placeholder="Contraseña" onkeydown="if(event.key === 'Enter') iniciarSesionPropietario()">
                 <button class="btn-main" onclick="iniciarSesionPropietario()">Entrar con correo</button>
                 <button class="btn-link" onclick="recuperarContrasenaPropietario()">¿Olvidaste la contraseña?</button>
                 <p id="auth-login-estado" class="compact-note" aria-live="polite"></p>
             </div>
             <div id="pin-login-panel">
                 <p id="login-mensaje" style="color: var(--text-light); margin-bottom: 25px; font-size: 14px;">Ingrese su PIN para acceder al sistema</p>
-                <input type="password" id="login-pass" placeholder="••••" style="margin-bottom: 20px; text-align: center; font-size: 24px; letter-spacing: 5px; font-weight: bold; width: 80%; margin-left: auto; margin-right: auto; display: block;" onkeydown="if(event.key === 'Enter') verificarLogin()">
+                <input type="password" id="login-pass" aria-label="PIN de acceso" placeholder="••••" style="margin-bottom: 20px; text-align: center; font-size: 24px; letter-spacing: 5px; font-weight: bold; width: 80%; margin-left: auto; margin-right: auto; display: block;" onkeydown="if(event.key === 'Enter') verificarLogin()">
                 <button class="btn-main" onclick="verificarLogin()" style="width: 80%;">Entrar al Sistema</button>
                 <button id="btn-cambiar-cuenta" class="btn-link" style="display:none;" onclick="cerrarSesionPropietario()">Cambiar cuenta del Dueño</button>
             </div>
@@ -752,7 +919,7 @@
         <div class="logo-container" id="main-logo-container" style="display: block;">
             <div class="logo-wrapper">
                 <img id="logo-img" src="" alt="Logo SubliCosturas">
-                <button id="btn-edit-logo" class="logo-edit-btn" onclick="document.getElementById('logo-input').click()">•</button>
+                <button aria-label="Cambiar logo" id="btn-edit-logo" class="logo-edit-btn" onclick="document.getElementById('logo-input').click()">•</button>
                 <button id="btn-config-logo" class="logo-edit-btn" style="right: 35px; font-size: 18px; font-weight: normal;" onclick="accederAjustesProtegidos()" title="Configuración">⚙️</button>
             </div>
             <div id="logo-upload-wrapper" class="file-input-wrapper">
@@ -764,20 +931,21 @@
         </div>
 
         <div class="tabs" aria-label="Navegación principal">
-            <button id="tab-inicio" class="tab-btn active" onclick="cambiarPestaña('inicio')" title="Resumen"><span class="nav-icon">📊</span><span class="nav-label">Resumen</span></button>
-            <button id="tab-ingreso" class="tab-btn" onclick="cambiarPestaña('ingreso')" title="Ingreso"><span class="nav-icon">📥</span><span class="nav-label">Ingreso</span></button>
-            <button id="tab-inventario" class="tab-btn" onclick="cambiarPestaña('inventario')" title="Inventario"><span class="nav-icon">📦</span><span class="nav-label">Inventario</span></button>
-            <button id="tab-ventas" class="tab-btn" onclick="cambiarPestaña('ventas')" title="Ventas"><span class="nav-icon">🛒</span><span class="nav-label">Ventas</span></button>
-            <button id="tab-cotizacion" class="tab-btn" onclick="cambiarPestaña('cotizacion')" title="Cotización"><span class="nav-icon">📄</span><span class="nav-label">Cotización</span></button>
-            <button id="tab-alertas" class="tab-btn" onclick="cambiarPestaña('alertas')" title="Por surtir"><span class="nav-icon">⚠️</span><span class="nav-label">Por Surtir</span></button>
-            <button id="tab-buscador" class="tab-btn" onclick="cambiarPestaña('buscador')" title="Buscador de diseños"><span class="nav-icon">🔎</span><span class="nav-label">Diseños</span></button>
-            <button id="tab-ajustes" class="tab-btn" onclick="accederAjustesProtegidos()" title="Opciones"><span class="nav-icon">⚙️</span><span class="nav-label">Opciones</span></button>
+            <button id="tab-inicio" class="tab-btn active" onclick="cambiarPestaña('inicio')" title="Resumen"><span class="nav-icon"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 4h7v7H3z M14 4h7v4h-7z M3 15h7v5H3z M14 12h7v8h-7z"/></svg></span><span class="nav-label">Resumen</span></button>
+            <button id="tab-ingreso" class="tab-btn" onclick="cambiarPestaña('ingreso')" title="Ingreso"><span class="nav-icon"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3v11m-4-4 4 4 4-4 M4 12l-1 3v5h18v-5l-1-3 M3 15h5l1 2h6l1-2h5"/></svg></span><span class="nav-label">Ingreso</span></button>
+            <button id="tab-inventario" class="tab-btn" onclick="cambiarPestaña('inventario')" title="Inventario"><span class="nav-icon"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 2 3 7v10l9 5 9-5V7z M3 7l9 5 9-5 M12 12v10 M7.5 4.5l9 5"/></svg></span><span class="nav-label">Inventario</span></button>
+            <button id="tab-ventas" class="tab-btn" onclick="cambiarPestaña('ventas')" title="Ventas"><span class="nav-icon"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M2 4h3l3 12h11l3-9H6 M10 20a1 1 0 1 1-2 0 1 1 0 0 1 2 0 M19 20a1 1 0 1 1-2 0 1 1 0 0 1 2 0"/></svg></span><span class="nav-label">Ventas</span></button>
+            <button id="tab-cotizacion" class="tab-btn" onclick="cambiarPestaña('cotizacion')" title="Cotización"><span class="nav-icon"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M5 2h10l4 4v16H5z M14 2v5h5 M9 11h6 M9 15h6 M9 19h3"/></svg></span><span class="nav-label">Cotización</span></button>
+            <button id="tab-alertas" class="tab-btn" onclick="cambiarPestaña('alertas')" title="Por surtir"><span class="nav-icon"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M5 6h16l-2 15H5L3 6z M8 8V6a4 4 0 0 1 8 0v2 M12 11v4 M12 18h.01"/></svg></span><span class="nav-label">Por Surtir</span></button>
+            <button id="tab-buscador" class="tab-btn" onclick="cambiarPestaña('buscador')" title="Buscador de diseños"><span class="nav-icon"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 3h18v18H3z M3 17l6-6 4 4 3-3 5 5 M17 8a2 2 0 1 1-4 0 2 2 0 1 1 4 0"/></svg></span><span class="nav-label">Diseños</span></button>
+            <button id="tab-ajustes" class="tab-btn" onclick="accederAjustesProtegidos()" title="Opciones"><span class="nav-icon"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 7h4m4 0h10M7 4h4v6H7z M3 17h10m4 0h4 M13 14h4v6h-4z"/></svg></span><span class="nav-label">Opciones</span></button>
         </div>
 
         <div id="sec-inicio" style="display: block;">
             <details open id="panel-inicio-1" class="fold-card subli-panel v126-compact-details" data-pantalla-panel="inicio-1"><summary>Panel de Finanzas</summary><div class="fold-card-content"><div class="card">
+                <div id="inicio-resultados"><p class="compact-note" role="status">Cargando resultados del período…</p></div>
                 <div class="cabecera-finanzas">
-                    <span>Saldos del negocio</span>
+                    <div><h3>Saldos y fondos acumulados</h3><small>Valores actuales, independientes del período elegido.</small></div>
                     <button type="button" id="personalizar-inicio" onclick="accederAjustesProtegidos('pantallas','resumen')">Personalizar resumen</button>
                 </div>
                 <div class="dash-grid">
@@ -790,16 +958,16 @@
                     <div class="dash-card bg-blue"><p class="dash-title">Banco</p><p class="dash-value" id="dash-banco">Q 0.00</p><button class="dash-btn" onclick="abrirTareaSubli('caja', 'caja-traslado')">Transferir</button></div>
                     <div class="dash-card bg-orange"><p class="dash-title">Crédito por cobrar</p><p class="dash-value" id="dash-credito-pendiente">Q 0.00</p><small id="cobertura-credito"></small><button class="dash-btn" onclick="accederAjustesProtegidos('clientes', 'creditos')">Ver cuentas</button></div>
                     <div class="dash-card bg-blue"><p class="dash-title">Valor del inventario</p><p class="dash-value" id="dash-valor-inv">—</p><p style="font-size: 11px; margin-top: 5px; opacity: 0.8;">Mercadería al costo</p></div>
-                    <div class="dash-card resumen-extra bg-purple"><p class="dash-title">Anticipos pendientes</p><p class="dash-value" id="dash-anticipos-pendientes">Q 0.00</p><button class="dash-btn" onclick="accederAjustesProtegidos('clientes', 'anticipos')">Ver anticipos</button></div>
-                    <div class="dash-card resumen-extra bg-purple">
+                    <div class="dash-card bg-purple"><p class="dash-title">Anticipos pendientes</p><p class="dash-value" id="dash-anticipos-pendientes">Q 0.00</p><button class="dash-btn" onclick="accederAjustesProtegidos('clientes', 'anticipos')">Ver anticipos</button></div>
+                    <div class="dash-card bg-purple">
                         <p class="dash-title">Fondo: Productos</p><p class="dash-value" id="dash-costo-producto">Q 0.00</p>
                         <details class="retiro-breve"><summary>Retirar</summary><div style="display:flex;gap:5px;margin-top:8px"><input aria-label="Monto a retirar de Productos" type="number" id="ret-prod" step="0.01" min="0" placeholder="Q monto" style="width: 60%; padding: 5px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.2); font-size: 12px; text-align: center; background: #374151; color: white;"><button class="dash-btn" style="margin-top: 0; width: 40%; padding: 5px;" onclick="retirarCostoProducto()">Retirar</button></div></details>
                     </div>
-                    <div class="dash-card resumen-extra bg-orange">
+                    <div class="dash-card bg-orange">
                         <p class="dash-title">Fondo: <span data-label-produccion>Luz y Tinta</span></p><p class="dash-value" id="dash-costo-luz">Q 0.00</p><p class="item-details">Reserva producción, mano de obra y envío.</p>
                         <details class="retiro-breve"><summary>Retirar</summary><div style="display:flex;gap:5px;margin-top:8px"><input aria-label="Monto a retirar de Producción" type="number" id="ret-luz" step="0.01" min="0" placeholder="Q monto" style="width: 60%; padding: 5px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.2); font-size: 12px; text-align: center; background: #374151; color: white;"><button class="dash-btn" style="margin-top: 0; width: 40%; padding: 5px;" onclick="retirarCostoLuz()">Retirar</button></div></details>
                     </div>
-                    <div class="dash-card resumen-extra bg-gray">
+                    <div class="dash-card bg-gray">
                         <p class="dash-title">Fondo: Impuestos (SAT)</p><p class="dash-value" id="dash-fondo-impuestos">Q 0.00</p>
                         <details class="retiro-breve"><summary>Retirar</summary><div style="display:flex;gap:5px;margin-top:8px"><input aria-label="Monto a retirar de Impuestos" type="number" id="ret-impuesto" step="0.01" min="0" placeholder="Q monto" style="width: 60%; padding: 5px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.2); font-size: 12px; text-align: center; background: #374151; color: white;"><button class="dash-btn" style="margin-top: 0; width: 40%; padding: 5px;" onclick="retirarImpuesto()">Retirar</button></div></details>
                     </div>
@@ -981,8 +1149,8 @@
             <details id="ajuste-version" class="settings-section">
                 <summary>Volver a la versión anterior</summary>
                 <div class="settings-section-content">
-                    <p>Abre la versión 1.4.4 en esta pestaña con los datos actuales. Conserva tus ventas, existencias, cobros y usuarios. Para recuperar datos de otra fecha, usa Copias de seguridad.</p>
-                    <button type="button" class="btn-main" id="restaurar-programa" onclick="volverVersionAnterior()">Abrir la versión 1.4.4</button>
+                    <p>Abre la versión 1.5.0 en esta pestaña con los datos actuales. Conserva tus ventas, existencias, cobros y usuarios. Para recuperar datos de otra fecha, usa Copias de seguridad.</p>
+                    <button type="button" class="btn-main" id="restaurar-programa" onclick="volverVersionAnterior()">Abrir la versión 1.5.0</button>
                 </div>
             </details>
             <details id="ajuste-respaldo" class="settings-section">
@@ -1768,14 +1936,14 @@
             </div>
         </div>
     </div>
-<script src="./assets/1.5.0/negocio-core.js"></script>
-    <script src="./assets/1.5.0/taller.js"></script>
-    <script src="./assets/1.5.0/historial-ventas.js"></script>
-    <script src="./assets/1.5.0/integridad-firebase.js"></script>
-    <script src="./assets/1.5.0/operaciones-pendientes.js"></script>
-    <script src="./assets/1.5.0/gestion-negocio.js"></script>
-    <script src="./assets/1.5.0/finanzas-negocio.js"></script>
-    <script src="./assets/1.5.0/respaldo-negocio.js"></script>
+<script src="./assets/1.6.0/negocio-core.js"></script>
+    <script src="./assets/1.6.0/taller.js"></script>
+    <script src="./assets/1.6.0/historial-ventas.js"></script>
+    <script src="./assets/1.6.0/integridad-firebase.js"></script>
+    <script src="./assets/1.6.0/operaciones-pendientes.js"></script>
+    <script src="./assets/1.6.0/gestion-negocio.js"></script>
+    <script src="./assets/1.6.0/finanzas-negocio.js"></script>
+    <script src="./assets/1.6.0/respaldo-negocio.js"></script>
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
@@ -1895,7 +2063,7 @@
         function cargarBuscadorBajoDemanda() {
             if(typeof window.renderBuscadorDisenos === 'function') return Promise.resolve(true);
             if(promesaBuscadorBajoDemanda) return promesaBuscadorBajoDemanda;
-            promesaBuscadorBajoDemanda = import('./assets/1.5.0/buscador.js')
+            promesaBuscadorBajoDemanda = import('./assets/1.6.0/buscador.js')
                 .then(() => true)
                 .catch(error => {
                     promesaBuscadorBajoDemanda = null;
@@ -7572,7 +7740,7 @@
         }
 
         // --- INTEGRACIÓN: CÓDIGO DE AUTO-ACTUALIZACIÓN VÍA VERSION.JSON ---
-        const APP_VERSION = "1.5.0";
+        const APP_VERSION = "1.6.0";
 
         function esVersionMasNueva(versionRemota, versionActual) {
             const remota = String(versionRemota).split('.').map(parte => Number(parte) || 0);
@@ -7606,8 +7774,8 @@
                 return false;
             }
             if(!navigator.onLine) { alert('Conéctate para abrir la versión anterior.'); return false; }
-            if(!confirm('¿Abrir la versión 1.4.4 con tus datos actuales? Los cambios sin guardar de formularios se perderán.')) return false;
-            window.location.assign('./restaurar-1.4.4.html');
+            if(!confirm('¿Abrir la versión 1.5.0 con tus datos actuales? Los cambios sin guardar de formularios se perderán.')) return false;
+            window.location.assign('./restaurar-1.5.0.html');
             return true;
         }
 

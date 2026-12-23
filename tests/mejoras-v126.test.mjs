@@ -56,6 +56,7 @@ test('el resumen por rango conserva ventas, costos, producción, SAT y utilidad 
   assert.equal(resumen.cobrado, 280);
   assert.equal(resumen.costoProductos, 110);
   assert.equal(resumen.produccion, 60);
+  assert.deepEqual({...resumen.gastos}, {operacion:15, trabajo:30, envio:15});
   assert.equal(resumen.sat, 15);
   assert.equal(resumen.utilidad, 115);
   assert.equal(resumen.operaciones, 2);
@@ -90,5 +91,5 @@ test('la PWA conserva los módulos de mejora bajo demanda sin cambiar la versió
   assert.match(bootstrap, /mejoras-v126\.js/);
   assert.doesNotMatch(sw, /'\.\/mejoras-core\.js'/);
   assert.doesNotMatch(sw, /'\.\/mejoras-v126\.js'/);
-  assert.match(sw, /sublicosturas-v1\.5\.0/);
+  assert.match(sw, /sublicosturas-v1\.6\.0/);
 });

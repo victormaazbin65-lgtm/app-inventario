@@ -5,9 +5,11 @@
     const nombres = {inicio:'Resumen',ingreso:'Ingreso',inventario:'Inventario',ventas:'Ventas',cotizacion:'Cotización',alertas:'Por surtir',buscador:'Diseños',caja:'Caja',ajustes:'Opciones'};
     let claveActual = '', preferencias = {}, firma = '';
     // La preferencia explícita de una versión anterior prevalece sobre la vista inicial.
-    const sencillos = new Set(['panel-inicio-1','v126-resumen-financiero','inicio-entregas',
+    const sencillos = new Set(['panel-inicio-1','inicio-entregas',
         'indicador-dash-total-caja','indicador-dash-ganancia','indicador-dash-efectivo',
-        'indicador-dash-banco','indicador-dash-credito-pendiente','indicador-dash-valor-inv']);
+        'indicador-dash-banco','indicador-dash-credito-pendiente','indicador-dash-valor-inv',
+        'indicador-dash-anticipos-pendientes','indicador-dash-costo-producto',
+        'indicador-dash-costo-luz','indicador-dash-fondo-impuestos']);
     const esResumen = r => r.grupo === 'Resumen' || r.grupo === 'Indicadores de finanzas';
     const oculto = r => !r.fijo && (typeof preferencias[r.id]?.oculto === 'boolean'
         ? preferencias[r.id].oculto : esResumen(r) && !sencillos.has(r.id));
@@ -107,7 +109,7 @@
         const d = document.createElement('details');
         d.id = 'ajuste-pantallas'; d.className = 'settings-section';
         d.innerHTML = `<summary>Pantallas y resumen</summary><div class="fold-card-content">
-            <p>Elige qué aparece al entrar. Puedes volver a cambiarlo en este dispositivo sin modificar las ventas ni los permisos.</p>
+            <p>Los resultados del período quedan al inicio. Elige qué saldos y apartados quieres ver debajo. Puedes volver a cambiarlo en este dispositivo sin modificar las ventas ni los permisos.</p>
             <div class="opciones-resumen">
                 <button type="button" id="vista-sencilla">Resumen sencillo</button>
                 <button type="button" id="vista-completa">Resumen completo</button>

@@ -88,7 +88,7 @@
         const bar = document.createElement('div');
         bar.id = 'v130-commandbar';
         bar.className = 'v130-commandbar';
-        bar.innerHTML = `<button type="button" class="v130-command-trigger" onclick="abrirBuscadorAccionesV130()" aria-haspopup="dialog"><span>⌕</span><span><strong>¿Qué quieres hacer?</strong> <span style="font-size:11px">Busca una acción del sistema</span></span><span class="v130-shortcut">Ctrl K</span></button><span id="v130-sync" role="status" aria-live="polite">Comprobando servidor…</span>`;
+        bar.innerHTML = `<button type="button" class="v130-command-trigger" onclick="abrirBuscadorAccionesV130()" aria-haspopup="dialog"><span><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0 M16 16l6 6"/></svg></span><span><strong>¿Qué quieres hacer?</strong> <span style="font-size:11px">Busca una acción del sistema</span></span><span class="v130-shortcut">Ctrl K</span></button><span id="v130-sync" role="status" aria-live="polite">Comprobando servidor…</span>`;
         const ayuda = document.getElementById('v128-ayuda-global');
         if(ayuda) bar.appendChild(ayuda);
         tabs.parentNode.insertBefore(bar, tabs);

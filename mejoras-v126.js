@@ -232,37 +232,48 @@
 
     function inyectarResumenRango() {
         if(document.getElementById('v126-resumen-financiero')) return;
-        const sec = document.getElementById('sec-inicio');
-        if(!sec) return;
-
-        const details = document.createElement('details');
-        details.id = 'v126-resumen-financiero';
-        details.className = 'fold-card';
-        details.open = false;
-        details.innerHTML = `<summary>📈 Ventas y utilidad por día, mes o rango</summary>
-            <div class="fold-card-content">
-                <div class="v126-toolbar">
-                    <div class="form-group"><label>Ver</label>
-                        <select id="v126-resumen-modo"><option value="hoy">Hoy</option><option value="mes">Mes</option><option value="rango">Rango personalizado</option></select>
-                    </div>
-                    <div class="form-group" id="v126-grupo-dia"><label>Día</label><input id="v126-resumen-dia" type="date"></div>
-                    <div class="form-group" id="v126-grupo-mes" style="display:none"><label>Mes</label><input id="v126-resumen-mes" type="month"></div>
-                    <div class="form-group" id="v126-grupo-desde" style="display:none"><label>Desde</label><input id="v126-resumen-desde" type="date"></div>
-                    <div class="form-group" id="v126-grupo-hasta" style="display:none"><label>Hasta</label><input id="v126-resumen-hasta" type="date"></div>
-                </div>
-                <div class="v126-resumen-grid">
-                    <div class="v126-kpi"><small>Ventas realizadas</small><strong id="v126-kpi-ventas">Q 0.00</strong></div>
-                    <div class="v126-kpi"><small>Cobrado acumulado de estas ventas</small><strong id="v126-kpi-cobrado">Q 0.00</strong></div>
-                    <div class="v126-kpi"><small>Costo de productos</small><strong id="v126-kpi-productos">Q 0.00</strong></div>
-                    <div class="v126-kpi"><small>Gastos de producción, trabajo y envío</small><strong id="v126-kpi-produccion">Q 0.00</strong></div>
-                    <div class="v126-kpi"><small>SAT separado</small><strong id="v126-kpi-sat">Q 0.00</strong></div>
-                    <div class="v126-kpi"><small>Utilidad neta</small><strong id="v126-kpi-utilidad">Q 0.00</strong></div>
-                </div>
-                <button id="v140-confirmar-periodo" type="button">Consultar período completo en servidor</button><p id="v140-flujo-caja" class="compact-note"></p><p id="v126-resumen-nota" class="compact-note"></p>
-                <div style="min-height:220px"><canvas id="v126-grafico-financiero"></canvas></div>
-            </div>`;
-
-        sec.appendChild(details);
+        const destino = document.getElementById('inicio-resultados');
+        if(!destino) return;
+        destino.innerHTML = `<section id="v126-resumen-financiero" aria-label="Resultados del período" tabindex="-1">
+            <div class="control-periodo">
+                <label>Período<select id="v126-resumen-modo"><option value="mes">Mes</option><option value="hoy">Día</option><option value="rango">Rango</option></select></label>
+                <label id="v126-grupo-dia" style="display:none">Fecha<input id="v126-resumen-dia" type="date"></label>
+                <label id="v126-grupo-mes">Mes de ventas<input id="v126-resumen-mes" type="month"></label>
+                <label id="v126-grupo-desde" style="display:none">Desde<input id="v126-resumen-desde" type="date"></label>
+                <label id="v126-grupo-hasta" style="display:none">Hasta<input id="v126-resumen-hasta" type="date"></label>
+                <button id="v140-confirmar-periodo" type="button">Consultar período completo</button>
+            </div>
+            <p id="v126-resumen-nota" role="status"></p>
+            <div class="v126-resumen-grid">
+                <div class="v126-kpi resultado-neto"><small>Utilidad neta</small><strong id="v126-kpi-utilidad">—</strong><span id="resultado-margen"></span></div>
+                <div class="v126-kpi"><small>Ventas</small><strong id="v126-kpi-ventas">—</strong></div>
+                <div class="v126-kpi"><small>Cobrado de esas ventas</small><strong id="v126-kpi-cobrado">—</strong></div>
+                <div class="v126-kpi"><small>Costos de productos</small><strong id="v126-kpi-productos">—</strong></div>
+                <div class="v126-kpi"><small>Gastos operativos</small><strong id="v126-kpi-produccion">—</strong></div>
+                <div class="v126-kpi"><small>Impuestos (SAT)</small><strong id="v126-kpi-sat">—</strong></div>
+            </div>
+            <details id="detalle-resultado">
+                <summary>Desglose de gastos, caja y gráfica</summary>
+                <dl class="gastos-periodo">
+                    <div><dt>Producción</dt><dd id="gasto-operacion">—</dd></div>
+                    <div><dt>Mano de obra</dt><dd id="gasto-trabajo">—</dd></div>
+                    <div><dt>Envíos</dt><dd id="gasto-envio">—</dd></div>
+                </dl>
+                <p class="compact-note">La utilidad corresponde a las ventas del período. Lo cobrado incluye anticipos aplicados y abonos posteriores de esas ventas.</p>
+                <p id="v140-flujo-caja" class="compact-note"></p>
+                <p id="aviso-grafica" role="status" class="compact-note"></p>
+                <div id="marco-grafica" hidden><canvas id="v126-grafico-financiero" aria-label="Ventas, costos, gastos, impuestos y utilidad por día" role="img"></canvas></div>
+            </details>
+        </section>`;
+        const detalle = document.getElementById('detalle-resultado');
+        global.addEventListener('subli:tema-cambiado', () => {
+            if(detalle.open) renderResumenRango();
+        });
+        detalle.addEventListener('toggle', async () => {
+            if(!detalle.open) return;
+            try { await global.asegurarChartJS?.(); } catch { /* El desglose sigue disponible sin conexión. */ }
+            renderResumenRango();
+        });
 
         const hoy = new Date();
         const iso = fechaInputLocal(hoy);
@@ -286,18 +297,16 @@
     async function consultarResumenCompleto() {
         if(consultaResumenEnCurso || !global.puedeAbrirSeccionSubli?.('inicio')) return;
         const rango = rangoSeleccionado(); if(!rango) return;
-        const boton = document.getElementById('v140-confirmar-periodo');
-        consultaResumenEnCurso = true; if(boton) boton.disabled = true;
+        consultaResumenEnCurso = true;
         try {
+            renderResumenRango();
             const respuesta = await global.leerRangoConfirmadoSubli(['ventas','movimientos_caja'],rango.inicio,rango.fin);
             consultaResumen = respuesta;
-            renderResumenRango();
         } catch(error) {
             consultaResumen = null;
-            renderResumenRango();
             alert('No se confirmó el período. ' + error.message);
         }
-        finally { consultaResumenEnCurso = false; if(boton) boton.disabled = !rangoSeleccionado(); }
+        finally { consultaResumenEnCurso = false; renderResumenRango(); }
     }
 
     function actualizarControlesResumen() {
@@ -331,9 +340,21 @@
         if(typeof ventas === 'undefined') return;
         const rango = rangoSeleccionado();
         const nota = document.getElementById('v126-resumen-nota');
+        const boton = document.getElementById('v140-confirmar-periodo');
+        if(!nota || !boton) return;
+        const margen = document.getElementById('resultado-margen');
+        const resultado = document.querySelector('.resultado-neto');
+        const aviso = document.getElementById('aviso-grafica');
+        const marco = document.getElementById('marco-grafica');
+        boton.textContent = consultaResumenEnCurso ? 'Consultando…' : 'Consultar período completo';
         if(!rango) {
             if(nota) nota.textContent = 'Revisa las fechas. El inicio debe ser anterior o igual al final.';
-            document.querySelectorAll('#v126-resumen-financiero .v126-kpi strong').forEach(el => el.textContent = '—');
+            nota.dataset.estado = 'invalido';
+            margen.textContent = '';
+            resultado.classList.remove('perdida');
+            marco.hidden = true;
+            aviso.textContent = '';
+            document.querySelectorAll('#v126-resumen-financiero .v126-kpi strong, .gastos-periodo dd').forEach(el => el.textContent = '—');
             const flujo = document.getElementById('v140-flujo-caja');
             if(flujo) flujo.textContent = '';
             graficoResumen?.destroy();
@@ -358,11 +379,22 @@
         asignar('v126-kpi-produccion', resumen.produccion);
         asignar('v126-kpi-sat', resumen.sat);
         asignar('v126-kpi-utilidad', resumen.utilidad);
-        if(nota) nota.textContent = `${confirmado ? "Corte del período consultado el " + new Date(consultaResumen.confirmadoEn).toLocaleString("es-GT") : "Vista parcial: ventas cargadas en este dispositivo; consulta el servidor para completar el período"}. ${resumen.operaciones} operación(es). “Cobrado” incluye abonos posteriores y anticipos aplicados a estas ventas. Consulta nuevamente para incluir cambios recientes.`;
-
+        for(const [tipo,valor] of Object.entries(resumen.gastos)) asignar('gasto-'+tipo,valor);
+        resultado.classList.toggle('perdida', resumen.utilidad < 0);
+        margen.textContent = resumen.ventas > 0 ? 'Margen ' + (resumen.utilidad / resumen.ventas * 100).toFixed(1) + ' %' : '';
+        const conteo = resumen.operaciones === 1 ? '1 venta' : resumen.operaciones + ' ventas';
+        nota.dataset.estado = confirmado ? 'confirmado' : 'parcial';
+        nota.textContent = confirmado
+            ? 'Corte del período · ' + conteo + ' · ' + new Date(consultaResumen.confirmadoEn).toLocaleString('es-GT')
+            : 'Vista parcial · ' + conteo + ' en este equipo. Consulta el período completo para verificar los totales.';
+        if(confirmado && !consultaResumenEnCurso) boton.textContent = 'Actualizar período';
         const canvas = document.getElementById('v126-grafico-financiero');
-        if(!canvas || typeof global.Chart !== 'function') return;
+        if(!document.getElementById('detalle-resultado').open) return;
+        marco.hidden = !resumen.dias.length || typeof global.Chart !== 'function';
+        aviso.textContent = !resumen.dias.length ? 'Sin ventas para graficar.' : marco.hidden ? 'Gráfica no disponible. Puedes consultar las cifras de arriba.' : '';
+        if(marco.hidden) return;
         if(graficoResumen) graficoResumen.destroy();
+        const color = getComputedStyle(document.getElementById('detalle-resultado')).color;
         graficoResumen = new global.Chart(canvas.getContext('2d'), {
             type: 'line',
             data: {
@@ -371,10 +403,16 @@
                     { label: 'Ventas', data: resumen.dias.map(d => d.ventas), tension: .2 },
                     { label: 'Costo producto', data: resumen.dias.map(d => d.costoProductos), tension: .2 },
                     { label: 'Producción', data: resumen.dias.map(d => d.produccion), tension: .2 },
+                    { label: 'Impuestos', data: resumen.dias.map(d => d.sat), tension: .2 },
                     { label: 'Utilidad', data: resumen.dias.map(d => d.utilidad), tension: .2 }
                 ]
             },
-            options: { responsive: true, maintainAspectRatio: false, interaction: { mode:'index', intersect:false }, scales: { y: { beginAtZero:true } } }
+            options: {
+                responsive:true, maintainAspectRatio:false, animation:false,
+                interaction:{mode:'index',intersect:false},
+                plugins:{legend:{labels:{color,usePointStyle:true}}},
+                scales:{x:{ticks:{color}},y:{beginAtZero:true,ticks:{color}}}
+            }
         });
     }
 

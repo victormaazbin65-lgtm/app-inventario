@@ -1,11 +1,11 @@
 {
-  "build": "1.5.0",
-  "basePublica": "1.5.0",
+  "build": "1.6.0",
+  "basePublica": "1.6.0",
   "canal": "produccion",
-  "fecha": "2026-12-22",
-  "descripcion": "Finanzas primero, resumen configurable, accesos rápidos y recuperación de la versión anterior.",
-  "revision": "resumen-20261222",
-  "fechaRevision": "2026-12-22",
-  "anterior": "1.4.4",
-  "sha256Restaurador": "f76f1cc20673a79909e616106a907f79f60d677cc91a44123b8d66972a2f66ab"
+  "fecha": "2026-12-23",
+  "descripcion": "Resultados del mes y saldos juntos en Finanzas, detalle de gastos y nueva presentación en todas las pantallas.",
+  "revision": "finanzas-20261223",
+  "fechaRevision": "2026-12-23",
+  "anterior": "1.5.0",
+  "sha256Restaurador": "d12340fdd0b49e6b9e5a5da50634993a621a5df640f89e86d9184e92dcf2e27a"
 }

@@ -99,7 +99,7 @@ html[data-modelo-visual][data-tema-visual] .v127-loan-state.error{border-color:v
         return new Promise(resolve => {
             const script = document.createElement('script');
             script.id = id;
-            script.src = './assets/1.5.0/' + src.replace(/^\.\//, '');
+            script.src = './assets/1.6.0/' + src.replace(/^\.\//, '');
             script.async = true;
             script.onload = () => resolve(true);
             script.onerror = () => {
@@ -149,6 +149,10 @@ html[data-modelo-visual][data-tema-visual] .v127-loan-state.error{border-color:v
             mejorasCompletas = true;
         } catch(error) {
             document.getElementById('sec-inicio')?.classList.add('sin-preferencias');
+            const resultados = document.getElementById('inicio-resultados');
+            if(resultados && !document.getElementById('v126-resumen-financiero')) {
+                resultados.textContent = 'No se pudieron cargar los resultados. Revisa la conexión y recarga cuando termines tus operaciones.';
+            }
             const aviso = document.getElementById('aviso-pantallas');
             if(aviso) aviso.textContent = 'No se pudieron cargar todas las preferencias. Vuelve a conectarte o recarga al terminar tus operaciones.';
             throw error;

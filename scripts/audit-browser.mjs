@@ -129,26 +129,32 @@ for(const viewport of [{width:1365,height:900},{width:393,height:852}]) {
    indicadores:[...document.querySelectorAll('#sec-inicio .dash-card')].filter(c=>c.offsetWidth).length,
    ancho:document.documentElement.scrollWidth<=innerWidth+1
   }));
-  assert.deepEqual(await estado(),{primero:'panel-inicio-1',abierto:true,indicadores:6,ancho:true});
+  assert.deepEqual(await estado(),{primero:'panel-inicio-1',abierto:true,indicadores:10,ancho:true});
+  const agenda = page.locator('#v130-agenda-cobros');
+  assert.equal(await agenda.isVisible(),false);
   await page.locator('#resumen-mas').click();
   assert.equal((await estado()).indicadores,10);
+  assert.equal(await agenda.isVisible(),true);
   await page.locator('#resumen-mas').click();
-  assert.equal((await estado()).indicadores,6);
+  assert.equal(await agenda.isVisible(),false);
+  assert.equal((await estado()).indicadores,10);
   await page.locator('#personalizar-inicio').click();
   assert.equal(await page.locator('#sec-ajustes').isVisible(),false);
   await page.locator('#pass-input').fill('1234');await page.locator('#pass-input').press('Enter');
   const sat = page.locator('[data-ver="indicador-dash-fondo-impuestos"]');
   await sat.waitFor({state:'visible'});
   assert.equal(await page.locator('[data-ver="panel-inicio-1"]').isDisabled(),true);
-  await sat.check();
+  assert.equal(await sat.isChecked(),true);
+  await sat.uncheck();
   await page.locator('[data-ver="v130-agenda-cobros"]').check();
   await page.locator('#ver-mi-resumen').click();
-  assert.equal((await estado()).indicadores,7);
+  assert.equal((await estado()).indicadores,9);
   assert.equal(await page.locator('#v130-agenda-cobros').isVisible(),true);
-  assert.equal(await page.locator('#dash-fondo-impuestos').isVisible(),true);
+  assert.equal(await page.locator('#dash-fondo-impuestos').isVisible(),false);
+  assert.equal(await page.locator('#v126-kpi-sat').isVisible(),true);
   await page.reload();await listo(page);await login(page);
   await page.waitForSelector('#sec-inicio.resumen-listo');
-  assert.equal((await estado()).indicadores,7);
+  assert.equal((await estado()).indicadores,9);
   await page.locator('.tareas-inicio button').first().click();
   assert.equal(await page.locator('#venta-nombre').isVisible(),true);
   await page.locator('.v130-command-trigger').click();
@@ -164,15 +170,63 @@ for(const viewport of [{width:1365,height:900},{width:393,height:852}]) {
   await page.locator('#vista-completa').click();
   assert.equal(await sat.isChecked(),true);
   await page.locator('#vista-sencilla').click();
-  assert.equal(await sat.isChecked(),false);
+  assert.equal(await sat.isChecked(),true);
+  assert.equal(await page.locator('[data-ver="v130-agenda-cobros"]').isChecked(),false);
   await page.locator('#ver-mi-resumen').click();
-  assert.equal((await estado()).indicadores,6);
+  assert.equal((await estado()).indicadores,10);
   assert.equal(await cuenta(page,'ventas'),0);
+  assert.deepEqual(avisos,[]);
+ });
+ await escenario(viewport,'Finanzas separa resultados, cobros, pérdidas y saldos en los cinco temas',async (page,avisos)=>{
+  await page.waitForSelector('#panel-inicio-1 #v126-kpi-utilidad');
+  assert.equal(await page.locator('#v126-resumen-modo').inputValue(),'mes');
+  assert.equal(await page.locator('#v126-resumen-financiero').count(),1);
+  const filas = page.locator('#panel-inicio-1 .v126-kpi strong:visible');
+  assert.equal(await filas.count(),6);
+  const caja = await page.locator('#dash-total-caja').textContent();
+  await page.evaluate(()=>{
+   const t=Date.parse('2026-11-01T00:00:00-06:00');
+   const e={timestamp:t,ingresoTotal:100,saldoPendiente:25,anticipoAplicado:10,costosProductos:30,
+    costoTinta:4.25,costoManoObra:10.75,costoEnvio:5,impuestoSAT:5,ganancia:45};
+   for(let i=0;i<60;i++) __fixture.base.set('ventas/ej'+i,{...e,id:'ej'+i});
+   __fixture.base.set('ventas/antes',{...e,id:'antes',timestamp:t-1});
+   __fixture.base.set('ventas/void',{...e,id:'void',anulada:true});
+   __fixture.base.set('ventas/perdida',{id:'perdida',timestamp:t+86400000,ingresoTotal:1,costosProductos:2,ganancia:-1});
+   ventas=[e];
+  });
+  await page.locator('#v126-resumen-mes').fill('2026-11');
+  const nota = page.locator('#v126-resumen-nota');
+  assert.match(await nota.textContent(),/Vista parcial/);
+  assert.deepEqual(await filas.allTextContents(),['Q 45.00','Q 100.00','Q 75.00','Q 30.00','Q 20.00','Q 5.00']);
+  await page.locator('#v140-confirmar-periodo').click();
+  await page.waitForSelector('#v126-resumen-nota[data-estado=confirmado]');
+  assert.match(await nota.textContent(),/61 ventas/);
+  assert.deepEqual(await filas.allTextContents(),['Q 2699.00','Q 6001.00','Q 4501.00','Q 1802.00','Q 1200.00','Q 300.00']);
+  assert.equal(await page.locator('#resultado-margen').textContent(),'Margen 45.0 %');
+  await page.locator('#detalle-resultado summary').click();
+  assert.deepEqual(await page.locator('.gastos-periodo dd:visible').allTextContents(),['Q 255.00','Q 645.00','Q 300.00']);
+  for(const tema of ['noche','claro','grafito','contraste','sistema']) {
+   const cabe=await page.evaluate(tema=>{
+    cambiarTemaVisualV128(tema);
+    const kpis=[...document.querySelectorAll('#inicio-resultados .v126-kpi')];
+    return kpis.every(k=>k.offsetWidth && k.scrollWidth<=k.clientWidth+1) && document.documentElement.scrollWidth<=innerWidth+1;
+   },tema);
+   assert.ok(cabe,tema);
+  }
+  await page.locator('#v126-resumen-modo').selectOption('hoy');
+  await page.locator('#v126-resumen-dia').fill('2026-11-02');
+  assert.match(await nota.textContent(),/Vista parcial/);
+  assert.equal(await page.locator('#resultado-margen').textContent(),'');
+  await page.locator('#v140-confirmar-periodo').click();
+  await page.waitForSelector('#v126-resumen-nota[data-estado=confirmado]');
+  assert.equal(await page.locator('.perdida #v126-kpi-utilidad').textContent(),'Q -1.00');
+  assert.equal(await page.locator('#dash-total-caja').textContent(),caja);
+  assert.equal(await cuenta(page,'ventas'),63);
   assert.deepEqual(avisos,[]);
  });
  await escenario(viewport,'Un rango inválido limpia saldos y no se confunde con una consulta correcta',async page=>{
   await page.waitForSelector('#sec-inicio.resumen-listo');
-  await page.locator('#v126-resumen-financiero summary').click();
+  await page.waitForSelector('#panel-inicio-1 #v126-resumen-modo');
   await page.locator('#v126-resumen-modo').selectOption('rango');
   await page.locator('#v126-resumen-hasta').fill('2026-01-02');
   await page.locator('#v126-resumen-desde').fill('2026-01-01');
@@ -195,17 +249,17 @@ for(const viewport of [{width:1365,height:900},{width:393,height:852}]) {
   await page.locator('#pass-input').fill('1234');await page.locator('#pass-input').press('Enter');
   await page.locator('#ajuste-version summary').click();
   await page.locator('#restaurar-programa').click();
-  await page.waitForURL('**/restaurar-1.4.4.html');
+  await page.waitForURL('**/restaurar-1.5.0.html');
   await listo(page);
   assert.equal(await page.locator('#main-app').isVisible(),false);
-  assert.equal(await page.evaluate(()=>APP_VERSION),'1.4.4');
+  assert.equal(await page.evaluate(()=>APP_VERSION),'1.5.0');
   await login(page);await page.waitForSelector('#ajuste-pantallas',{state:'attached'});
   assert.equal(await page.evaluate(()=>localStorage.getItem('control_prueba')),'conservar');
   await page.locator('#volver-actual').click();
   await page.waitForURL('**/index.html?v=actual');
   await listo(page);await login(page);
   await page.waitForSelector('#sec-inicio.resumen-listo');
-  assert.equal(await page.evaluate(()=>APP_VERSION),'1.5.0');
+  assert.equal(await page.evaluate(()=>APP_VERSION),'1.6.0');
   assert.equal(await page.evaluate(()=>localStorage.getItem('control_prueba')),'conservar');
   assert.equal(await page.evaluate(()=>inventario.find(p=>p.id==='p1').stock),10);
  });
